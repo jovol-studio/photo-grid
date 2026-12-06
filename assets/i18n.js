@@ -14,7 +14,7 @@ const chineseTranslations = {
   'Border color': '邊框顏色', 'Border size': '邊框粗幼', 'Gutter color': '間隔顏色',
   'Gutter size': '間隔大小', 'Background color': '背景顏色', 'Corner radius': '圓角大小',
   'About PhotoGrid': '關於 PhotoGrid', 'Close about PhotoGrid': '關閉關於 PhotoGrid',
-  '4R Home Return Permit': '4R 回鄉證',
+  '4R Home Return Permit': '4R 回鄉證相片',
   'Use a photo taken within six months against a pure white background. The printed photo is 33 × 48 mm, with a 30 × 40 mm effective area. A matching photo-validation receipt is required; this app does not provide one.': '請使用六個月內拍攝的純白底相片。紙質相片為 33 × 48 毫米，有效區域為 30 × 40 毫米。申請時須提供同一相片的合格檢測回執；本程式不提供回執。',
   'Share app': '分享應用程式', 'App link': '應用程式連結',
   'Link copied! Share it with your friends.': '已複製連結！分享給朋友吧。',
