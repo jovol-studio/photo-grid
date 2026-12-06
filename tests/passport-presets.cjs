@@ -101,3 +101,23 @@ test('switching presets restores custom settings and old preset migrates to Aust
   assert.equal(run('settings.preset'), '4r-australia-passport');
   assert.equal(run('visibleCapacity()'), 8);
 });
+
+test('startup recovery clears an unreadable saved grid record', async () => {
+  const { run } = app();
+  run(`let deletedSavedKey;
+    const cleanupTransaction = {
+      objectStore: () => ({ delete: (key) => {
+        deletedSavedKey = key;
+        setTimeout(() => cleanupTransaction.oncomplete(), 0);
+      } }),
+    };
+    database = {
+      transaction: (store, mode) => {
+        if (store !== stateStoreName || mode !== 'readwrite') throw new Error('Unexpected transaction');
+        return cleanupTransaction;
+      },
+      close() {},
+    };`);
+  await run('clearSavedStateAfterRestoreError()');
+  assert.equal(run('deletedSavedKey'), 'current');
+});

@@ -306,6 +306,50 @@ function writeSavedState(state) {
   });
 }
 
+function deleteSavedStateRecord() {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(stateStoreName, "readwrite");
+    transaction.objectStore(stateStoreName).delete(savedStateKey);
+    transaction.oncomplete = resolve;
+    transaction.onerror = () => {
+      reject(transaction.error ?? new Error("Unable to clear saved app data."));
+    };
+    transaction.onabort = () => {
+      reject(transaction.error ?? new Error("Clearing saved app data was interrupted."));
+    };
+  });
+}
+
+function deleteSavedStateDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.deleteDatabase(databaseName);
+    request.onsuccess = () => resolve();
+    request.onerror = () => {
+      reject(request.error ?? new Error("Unable to reset local app storage."));
+    };
+    request.onblocked = () => {
+      reject(new Error("Resetting local app storage was blocked by another open PhotoGrid tab."));
+    };
+  });
+}
+
+async function clearSavedStateAfterRestoreError() {
+  if (!database) {
+    await deleteSavedStateDatabase();
+    await openDatabase();
+    return;
+  }
+
+  try {
+    await deleteSavedStateRecord();
+  } catch {
+    database.close();
+    database = null;
+    await deleteSavedStateDatabase();
+    await openDatabase();
+  }
+}
+
 function restoreSavedState(state) {
   if (!state || state.version !== 1 || !state.settings || !Array.isArray(state.photos)) {
     throw new Error("The saved PhotoGrid data has an invalid format.");
@@ -583,12 +627,22 @@ async function initializeApp() {
       restoreSavedState(savedState);
     }
   } catch (error) {
-    persistenceAvailable = false;
     console.error("Unable to restore PhotoGrid state.", error);
-    showAppError(
-      "Unable to restore this grid",
-      "PhotoGrid could not access saved data on this device. New changes will not be remembered.",
-    );
+    try {
+      await clearSavedStateAfterRestoreError();
+      persistenceAvailable = true;
+      showAppError(
+        "Saved data was cleared",
+        "Saved data could not be restored and was cleared. PhotoGrid started with an empty grid; future changes will be saved on this device.",
+      );
+    } catch (recoveryError) {
+      persistenceAvailable = false;
+      console.error("Unable to clear unrecoverable PhotoGrid state.", recoveryError);
+      showAppError(
+        "Unable to restore this grid",
+        "PhotoGrid could not access saved data on this device. New changes will not be remembered.",
+      );
+    }
   }
 
   syncSettingsControls();

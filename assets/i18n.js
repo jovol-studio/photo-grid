@@ -56,6 +56,8 @@ const chineseTranslations = {
   'PhotoGrid could not save your changes on this device. They will be lost when you close the app.': 'PhotoGrid 無法在此裝置儲存變更。關閉應用程式後，變更將會遺失。',
   'Unable to restore this grid': '無法還原此拼圖',
   'PhotoGrid could not access saved data on this device. New changes will not be remembered.': 'PhotoGrid 無法讀取此裝置的已儲存資料，新的變更將不會保留。',
+  'Saved data was cleared': '已清除已儲存資料',
+  'Saved data could not be restored and was cleared. PhotoGrid started with an empty grid; future changes will be saved on this device.': '無法還原已儲存資料，該資料已清除。PhotoGrid 已以空白拼圖啟動，之後的變更將儲存在此裝置。',
   'Classic Grid': '標準拼圖', 'Upper-left Block': '左上大格', 'Upper-right Block': '右上大格',
   'Lower-left Block': '左下大格', 'Lower-right Block': '右下大格', 'Right + Bottom Pair': '右側及下方雙格',
   'Top Row': '上方橫格', 'Middle Row': '中間橫格', 'Bottom Row': '下方橫格',
