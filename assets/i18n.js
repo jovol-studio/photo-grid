@@ -32,7 +32,7 @@ const chineseTranslations = {
   'Choose an Australia, Hong Kong, UK, or Home Return Permit 4R preset under Photo shape. Add your portrait and copy it into the other tiles. Print on 4 × 6 inch paper at the size and orientation shown in the preset note, with no scaling or cropping.': '在「相片比例」選擇澳洲、香港、英國或回鄉證的 4R 相片預設。加入人像並複製至其他空格。依照預設提示的尺寸和方向，使用 4 × 6 吋相紙列印，請勿縮放或裁切。',
   'These presets arrange photos for printing. They do not check head size, change backgrounds, or guarantee passport acceptance. Check the issuing authority’s current photo requirements before printing.': '預設僅協助排列相片以供列印，不會檢查頭部大小、更換背景，亦不保證符合護照申請要求。列印前請查閱簽發機構的最新相片規定。',
   'Your photos and saved work': '相片與已儲存的作品',
-  'The grid editor processes photos on your device and saves your work in this browser when storage is available. Clearing site data or using private browsing can remove saved work, so export anything you want to keep. Reset removes photos from the grid and keeps your settings.': '拼圖編輯器在你的裝置處理相片，並在儲存空間可用時將作品儲存在此瀏覽器。清除網站資料或使用私密瀏覽可能會移除作品，請匯出需要保留的拼圖。「重設」會移除所有相片，但保留設定。',
+  'The grid editor processes photos on your device and saves your work in this browser when storage is available. Clearing site data or using private browsing can remove saved work, so export anything you want to keep. Reset removes photos and keeps settings; when the grid is empty, Reset restores the default settings.': '拼圖編輯器在你的裝置處理相片，並在儲存空間可用時將作品儲存在此瀏覽器。清除網站資料或使用私密瀏覽可能會移除作品，請匯出需要保留的拼圖。「重設」會移除相片並保留設定；拼圖為空時，「重設」會還原預設設定。',
   'This site also loads Google Tag Manager, which can run analytics tags.': '此網站亦載入 Google Tag Manager，可能執行分析標籤。',
   'Open source': '開放原始碼',
   'PhotoGrid is licensed under the GNU General Public License v3.0. See the': 'PhotoGrid 採用 GNU 通用公眾授權條款第 3 版。詳情請參閱',

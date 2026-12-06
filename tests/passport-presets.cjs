@@ -143,3 +143,18 @@ test('style-only setting updates preserve the existing grid elements', () => {
   assert.equal(run('borderCssValue'), '12px');
   assert.equal(run('gridRebuilds'), 0);
 });
+
+test('empty-grid reset restores defaults and disables again', () => {
+  const { run, elements } = app();
+  run(`settings.aspectRatio = '3 / 2';
+    settings.columns = 4;
+    renderGrid();`);
+  assert.equal(elements.get('#reset-button').disabled, false);
+
+  run('resetEmptyGridToDefaults()');
+  assert.equal(run('settings.aspectRatio'), '1 / 1');
+  assert.equal(run('settings.columns'), 2);
+  assert.equal(elements.get('#aspect-ratio').value, '1 / 1');
+  assert.equal(elements.get('#grid-size').value, '2');
+  assert.equal(elements.get('#reset-button').disabled, true);
+});

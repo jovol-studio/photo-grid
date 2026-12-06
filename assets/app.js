@@ -111,6 +111,14 @@ const defaultSettings = {
 const settings = { ...defaultSettings };
 const photos = Array(16).fill(null);
 const photoEdits = Array.from({ length: 16 }, createDefaultPhotoEdit);
+function settingsMatchDefaults() {
+  return Object.keys(defaultSettings).every((key) => settings[key] === defaultSettings[key]);
+}
+
+function updateResetButton() {
+  resetButton.disabled = !photos.some(Boolean) && settingsMatchDefaults();
+}
+
 function createPatternRegion(columns, column, row, columnSpan, rowSpan) {
   const cells = [];
   for (let currentRow = row; currentRow < row + rowSpan; currentRow += 1) {
@@ -266,6 +274,7 @@ function updateGridStyles() {
   photoGrid.style.setProperty("--gutter-color", settings.gutterColor);
   photoGrid.style.setProperty("--grid-columns", settings.columns);
   updateGridTrackSize();
+  updateResetButton();
 }
 
 function createDefaultPhotoEdit() {
@@ -776,7 +785,6 @@ function renderGrid() {
   const hasVisiblePhotos = visiblePhotos.some(Boolean);
   addPhotosButton.disabled = visiblePhotos.every(Boolean);
   savePhotosButton.disabled = !hasVisiblePhotos;
-  resetButton.disabled = !photos.some(Boolean);
 
   for (const region of regions) {
     const index = region.index;
@@ -1302,6 +1310,14 @@ function updateSettingsFromControls(persist = true, rebuildGrid = true) {
   }
 }
 
+function resetEmptyGridToDefaults() {
+  Object.assign(settings, defaultSettings);
+  previousCustomSettings = null;
+  syncSettingsControls();
+  renderGridKeepingSettingsInView();
+  persistState();
+}
+
 // A backdrop tap dismisses a dialog; a drag that starts inside does not.
 function dismissOnBackdrop(dialog) {
   let startedOutside = false;
@@ -1531,6 +1547,10 @@ document.querySelector("#share-app-button").addEventListener("click", async () =
 });
 
 resetButton.addEventListener("click", () => {
+  if (!photos.some(Boolean)) {
+    resetEmptyGridToDefaults();
+    return;
+  }
   resetDialog.showModal();
 });
 
