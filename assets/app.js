@@ -12,6 +12,9 @@ const photoZoomValue = document.querySelector("#photo-zoom-value");
 const savePhotoEditButton = document.querySelector("#save-photo-edit-button");
 const aspectRatioSelect = document.querySelector("#aspect-ratio");
 const gridSizeSelect = document.querySelector("#grid-size");
+const gridPatternPicker = document.querySelector("#grid-pattern-picker");
+const gridPatternDialog = document.querySelector("#grid-pattern-dialog");
+const patternOptions = document.querySelector("#pattern-options");
 const borderSizeInput = document.querySelector("#border-size");
 const borderSizeValue = document.querySelector("#border-size-value");
 const borderColorInput = document.querySelector("#border-color");
@@ -36,6 +39,7 @@ const maximumPhotoZoom = 3;
 const defaultSettings = {
   aspectRatio: "1 / 1",
   columns: 2,
+  pattern: "classic",
   borderSize: 2,
   borderColor: "#f1f3f7",
   backgroundColor: "#ffffff",
@@ -46,6 +50,59 @@ const defaultSettings = {
 const settings = { ...defaultSettings };
 const photos = Array(16).fill(null);
 const photoEdits = Array.from({ length: 16 }, createDefaultPhotoEdit);
+const gridPatterns = [
+  { id: "classic", name: "Classic Grid", regions: [] },
+  { id: "option-3", name: "Upper-left Block", regions: [
+    { cells: [0, 1, 3, 4], column: 0, row: 0, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "top-right", name: "Upper-right Block", regions: [
+    { cells: [1, 2, 4, 5], column: 1, row: 0, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "bottom-left", name: "Lower-left Block", regions: [
+    { cells: [3, 4, 6, 7], column: 0, row: 1, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "option-2", name: "Lower-right Block", regions: [
+    { cells: [4, 5, 7, 8], column: 1, row: 1, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "option-1", name: "Right + Bottom Pair", regions: [
+    { cells: [2, 5], column: 2, row: 0, columnSpan: 1, rowSpan: 2 },
+    { cells: [6, 7], column: 0, row: 2, columnSpan: 2, rowSpan: 1 },
+  ] },
+  { id: "top-row", name: "Top Row", regions: [
+    { cells: [0, 1, 2], column: 0, row: 0, columnSpan: 3, rowSpan: 1 },
+  ] },
+  { id: "middle-row", name: "Middle Row", regions: [
+    { cells: [3, 4, 5], column: 0, row: 1, columnSpan: 3, rowSpan: 1 },
+  ] },
+  { id: "bottom-row", name: "Bottom Row", regions: [
+    { cells: [6, 7, 8], column: 0, row: 2, columnSpan: 3, rowSpan: 1 },
+  ] },
+  { id: "left-column", name: "Left Column", regions: [
+    { cells: [0, 3, 6], column: 0, row: 0, columnSpan: 1, rowSpan: 3 },
+  ] },
+  { id: "middle-column", name: "Middle Column", regions: [
+    { cells: [1, 4, 7], column: 1, row: 0, columnSpan: 1, rowSpan: 3 },
+  ] },
+  { id: "right-column", name: "Right Column", regions: [
+    { cells: [2, 5, 8], column: 2, row: 0, columnSpan: 1, rowSpan: 3 },
+  ] },
+  { id: "top-bars", name: "Top + Right Pair", regions: [
+    { cells: [0, 1], column: 0, row: 0, columnSpan: 2, rowSpan: 1 },
+    { cells: [2, 5], column: 2, row: 0, columnSpan: 1, rowSpan: 2 },
+  ] },
+  { id: "bottom-bars", name: "Left + Lower Block", regions: [
+    { cells: [3, 6], column: 0, row: 1, columnSpan: 1, rowSpan: 2 },
+    { cells: [4, 5, 7, 8], column: 1, row: 1, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "left-bars", name: "Left + Upper Block", regions: [
+    { cells: [0, 3], column: 0, row: 0, columnSpan: 1, rowSpan: 2 },
+    { cells: [1, 2, 4, 5], column: 1, row: 0, columnSpan: 2, rowSpan: 2 },
+  ] },
+  { id: "right-bars", name: "Right + Lower Block", regions: [
+    { cells: [2, 5], column: 2, row: 0, columnSpan: 1, rowSpan: 2 },
+    { cells: [3, 4, 6, 7], column: 0, row: 1, columnSpan: 2, rowSpan: 2 },
+  ] },
+];
 let objectUrls = [];
 let database;
 let persistenceAvailable = true;
@@ -122,6 +179,7 @@ function restoreSavedState(state) {
   }
 
   const { aspectRatio, columns } = state.settings;
+  const pattern = state.settings.pattern ?? "classic";
   const borderSize = state.settings.borderSize ?? state.settings.edgeWidth;
   const borderColor = state.settings.borderColor ?? state.settings.edgeColor ?? defaultSettings.borderColor;
   const backgroundColor = state.settings.backgroundColor ?? defaultSettings.backgroundColor;
@@ -131,6 +189,7 @@ function restoreSavedState(state) {
   if (
     !supportedAspectRatios.includes(aspectRatio) ||
     ![2, 3, 4].includes(columns) ||
+    !gridPatterns.some((gridPattern) => gridPattern.id === pattern) ||
     !Number.isInteger(borderSize) ||
     borderSize < 0 ||
     borderSize > 24 ||
@@ -184,6 +243,7 @@ function restoreSavedState(state) {
   Object.assign(settings, {
     aspectRatio,
     columns,
+    pattern,
     borderSize,
     borderColor,
     backgroundColor,
@@ -208,6 +268,7 @@ function showAppError(title, message) {
 function syncSettingsControls() {
   aspectRatioSelect.value = settings.aspectRatio;
   gridSizeSelect.value = String(settings.columns);
+  gridPatternPicker.hidden = settings.columns !== 3;
   borderSizeInput.value = String(settings.borderSize);
   borderSizeValue.value = `${settings.borderSize} px`;
   borderSizeValue.textContent = `${settings.borderSize} px`;
@@ -220,6 +281,63 @@ function syncSettingsControls() {
   gutterSizeValue.value = `${settings.gutterSize} px`;
   gutterSizeValue.textContent = `${settings.gutterSize} px`;
   gutterColorInput.value = settings.gutterColor;
+}
+
+function createPatternPreview(pattern) {
+  const preview = document.createElement("span");
+  preview.className = "pattern-preview";
+  preview.setAttribute("aria-hidden", "true");
+
+  const regionGrid = Array.from({ length: 9 }, () => null);
+  pattern.regions.forEach((region) => {
+    region.cells.forEach((cell) => {
+      regionGrid[cell] = region;
+    });
+  });
+
+  for (let index = 0; index < 9; index += 1) {
+    const region = regionGrid[index];
+    const cell = document.createElement("span");
+    cell.className = "pattern-cell";
+    if (region) {
+      const topLeft = region.cells[0];
+      if (topLeft !== index) {
+        continue;
+      }
+      cell.style.gridColumn = `${region.column + 1} / span ${region.columnSpan}`;
+      cell.style.gridRow = `${region.row + 1} / span ${region.rowSpan}`;
+      preview.append(cell);
+    } else {
+      preview.append(cell);
+    }
+  }
+  return preview;
+}
+
+function getSelectedGridPattern() {
+  return gridPatterns.find((gridPattern) => gridPattern.id === settings.pattern) ?? gridPatterns[0];
+}
+
+function renderPatternOptions() {
+  patternOptions.replaceChildren();
+  gridPatterns.forEach((pattern) => {
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "pattern-option";
+    button.classList.toggle("selected", pattern.id === settings.pattern);
+    button.setAttribute("aria-label", `Choose ${pattern.name} pattern`);
+    button.append(createPatternPreview(pattern));
+    const name = document.createElement("span");
+    name.className = "pattern-option-name";
+    name.textContent = pattern.name;
+    button.append(name);
+    button.addEventListener("click", () => {
+      settings.pattern = pattern.id;
+      persistState();
+      renderGrid();
+    });
+    patternOptions.append(button);
+  });
 }
 
 function persistState() {
@@ -274,6 +392,42 @@ async function initializeApp() {
   syncSettingsControls();
   renderGrid();
   appShell.inert = false;
+}
+
+function getGridRegions() {
+  const columns = settings.columns;
+  if (columns !== 3 || settings.pattern === "classic") {
+    return Array.from({ length: columns * columns }, (_, index) => ({
+      index,
+      column: index % columns,
+      row: Math.floor(index / columns),
+      columnSpan: 1,
+      rowSpan: 1,
+      cells: [index],
+    }));
+  }
+
+  const pattern = getSelectedGridPattern();
+  const mergedRegions = pattern.regions;
+
+  const mergedCells = new Set(mergedRegions.flatMap((region) => region.cells));
+  const regions = [];
+  mergedRegions.forEach((region) => {
+    regions.push({ ...region, index: region.cells[0] });
+  });
+  for (let index = 0; index < columns * columns; index += 1) {
+    if (!mergedCells.has(index)) {
+      regions.push({
+        index,
+        column: index % columns,
+        row: Math.floor(index / columns),
+        columnSpan: 1,
+        rowSpan: 1,
+        cells: [index],
+      });
+    }
+  }
+  return regions;
 }
 
 function visibleCapacity() {
@@ -334,17 +488,27 @@ function renderGrid() {
   photoGrid.style.setProperty("--gutter-size", `${settings.gutterSize}px`);
   photoGrid.style.setProperty("--gutter-color", settings.gutterColor);
   photoGrid.style.setProperty("--grid-columns", settings.columns);
+  gridPatternPicker.hidden = settings.columns !== 3;
   photoGrid.setAttribute("aria-label", `${settings.columns} by ${settings.columns} photo grid`);
-  const visiblePhotos = photos.slice(0, visibleCapacity());
+  const regions = getGridRegions();
+  const visiblePhotos = regions.map((region) => photos[region.index]);
   const hasVisiblePhotos = visiblePhotos.some(Boolean);
   addPhotosButton.disabled = visiblePhotos.every(Boolean);
   savePhotosButton.disabled = !hasVisiblePhotos;
   resetButton.disabled = !photos.some(Boolean);
 
-  for (let index = 0; index < visibleCapacity(); index += 1) {
+  for (const region of regions) {
+    const index = region.index;
     const card = document.createElement("div");
     card.className = "photo-card";
     card.dataset.photoIndex = String(index);
+    card.style.gridColumn = `${region.column + 1} / span ${region.columnSpan}`;
+    card.style.gridRow = `${region.row + 1} / span ${region.rowSpan}`;
+    if (region.columnSpan > 1 || region.rowSpan > 1) {
+      const [ratioWidth, ratioHeight] = settings.aspectRatio.split("/").map(Number);
+      card.style.aspectRatio =
+        `${region.columnSpan * ratioWidth} / ${region.rowSpan * ratioHeight}`;
+    }
 
     if (photos[index]) {
       card.tabIndex = 0;
@@ -499,10 +663,9 @@ function moveEditorPhoto(direction) {
 }
 
 function addSelectedPhotos(files) {
-  const availableSlots = photos
-    .slice(0, visibleCapacity())
-    .map((photo, index) => (photo ? -1 : index))
-    .filter((index) => index >= 0);
+  const availableSlots = getGridRegions()
+    .map((region) => region.index)
+    .filter((index) => !photos[index]);
   const imageFiles = Array.from(files).filter((file) => file.type.startsWith("image/"));
   const filesToAdd = imageFiles.slice(0, availableSlots.length);
 
@@ -582,15 +745,26 @@ async function createGridImage() {
   context.fillStyle = settings.gutterColor;
   context.fillRect(0, 0, canvas.width, canvas.height);
 
-  for (let index = 0; index < visibleCapacity(); index += 1) {
-    const x = gutter + (index % columns) * (tileWidth + gutter);
-    const y = gutter + Math.floor(index / columns) * (tileHeight + gutter);
-    traceRoundedRect(context, x, y, tileWidth, tileHeight, cornerRadius);
+  for (const region of getGridRegions()) {
+    const index = region.index;
+    const x =
+      gutter +
+      region.column * (tileWidth + gutter);
+    const y =
+      gutter +
+      region.row * (tileHeight + gutter);
+    const regionWidth =
+      region.columnSpan * tileWidth +
+      (region.columnSpan - 1) * gutter;
+    const regionHeight =
+      region.rowSpan * tileHeight +
+      (region.rowSpan - 1) * gutter;
+    traceRoundedRect(context, x, y, regionWidth, regionHeight, cornerRadius);
     context.fillStyle = settings.borderColor;
     context.fill();
 
-    const innerWidth = tileWidth - borderSize * 2;
-    const innerHeight = tileHeight - borderSize * 2;
+    const innerWidth = regionWidth - borderSize * 2;
+    const innerHeight = regionHeight - borderSize * 2;
     traceRoundedRect(
       context,
       x + borderSize,
@@ -670,6 +844,9 @@ async function saveGridToPhotos() {
 function updateSettingsFromControls(persist = true) {
   settings.aspectRatio = aspectRatioSelect.value;
   settings.columns = Number(gridSizeSelect.value);
+  if (settings.columns !== 3) {
+    settings.pattern = "classic";
+  }
   settings.borderSize = Number(borderSizeInput.value);
   settings.borderColor = borderColorInput.value;
   settings.backgroundColor = backgroundColorInput.value;
@@ -683,8 +860,24 @@ function updateSettingsFromControls(persist = true) {
 }
 
 aspectRatioSelect.addEventListener("change", () => updateSettingsFromControls());
-gridSizeSelect.addEventListener("change", () => updateSettingsFromControls());
-
+gridSizeSelect.addEventListener("change", () => {
+  updateSettingsFromControls();
+});
+gridPatternPicker.addEventListener("click", () => {
+  renderPatternOptions();
+  gridPatternDialog.showModal();
+});
+gridPatternDialog.addEventListener("click", (event) => {
+  const bounds = gridPatternDialog.getBoundingClientRect();
+  const clickedOutside =
+    event.clientX < bounds.left ||
+    event.clientX > bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY > bounds.bottom;
+  if (event.target === gridPatternDialog && clickedOutside) {
+    gridPatternDialog.close();
+  }
+});
 borderSizeInput.addEventListener("input", () => {
   borderSizeValue.value = `${borderSizeInput.value} px`;
   borderSizeValue.textContent = `${borderSizeInput.value} px`;
@@ -719,7 +912,7 @@ gutterColorInput.addEventListener("input", () => updateSettingsFromControls(fals
 gutterColorInput.addEventListener("change", () => persistState());
 
 addPhotosButton.addEventListener("click", () => {
-  const hasSpace = photos.slice(0, visibleCapacity()).some((photo) => !photo);
+  const hasSpace = getGridRegions().some((region) => !photos[region.index]);
   if (!hasSpace) {
     return;
   }

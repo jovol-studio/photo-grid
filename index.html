@@ -53,14 +53,24 @@
               <option value="16 / 9">16:9 · Widescreen</option>
             </select>
           </label>
-          <label class="setting-field">
+          <div class="setting-field">
             <span>Grid layout</span>
-            <select id="grid-size">
-              <option value="2">2 × 2</option>
-              <option value="3">3 × 3</option>
-              <option value="4">4 × 4</option>
-            </select>
-          </label>
+            <div class="grid-size-control">
+              <select id="grid-size" aria-label="Grid layout">
+                <option value="2">2 × 2</option>
+                <option value="3">3 × 3</option>
+                <option value="4">4 × 4</option>
+              </select>
+              <button class="grid-pattern-picker" id="grid-pattern-picker" type="button" aria-label="Choose 3 × 3 pattern" title="Choose 3 × 3 pattern" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="4" width="6" height="6" rx="1"></rect>
+                  <rect x="14" y="4" width="6" height="6" rx="1"></rect>
+                  <rect x="4" y="14" width="6" height="6" rx="1"></rect>
+                  <rect x="14" y="14" width="6" height="6" rx="1"></rect>
+                </svg>
+              </button>
+            </div>
+          </div>
           <label class="setting-field border-color-field" for="border-color">
             <span>Border color</span>
             <input id="border-color" type="color" value="#f1f3f7">
@@ -107,6 +117,15 @@
         <button class="cancel-button" type="submit" value="cancel">Cancel</button>
         <button class="save-button" id="save-photo-edit-button" type="button">Save changes</button>
       </div>
+    </form>
+  </dialog>
+  <dialog class="settings-dialog pattern-dialog" id="grid-pattern-dialog" aria-labelledby="grid-pattern-title">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading">
+        <h2 id="grid-pattern-title">Choose a 3 × 3 pattern</h2>
+        <button class="icon-button dialog-close" type="submit" value="cancel" aria-label="Close pattern chooser">×</button>
+      </div>
+      <div class="pattern-options" id="pattern-options"></div>
     </form>
   </dialog>
   <dialog class="settings-dialog" id="reset-dialog" aria-labelledby="reset-title">

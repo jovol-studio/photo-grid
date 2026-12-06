@@ -191,6 +191,137 @@ body {
   margin-top: 0;
 }
 
+.grid-size-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.grid-size-control select {
+  min-width: 0;
+  flex: 1;
+}
+
+.grid-pattern-picker {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+  color: #4b5668;
+  background: #fff;
+  cursor: pointer;
+}
+
+.grid-pattern-picker[hidden] {
+  display: none;
+}
+
+.grid-pattern-picker:hover {
+  border-color: #cbd3df;
+  color: #253e68;
+  background: #f7f8fb;
+}
+
+.grid-pattern-picker svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.grid-pattern-field[hidden] {
+  display: none;
+}
+
+.pattern-button {
+  display: grid;
+  width: 100%;
+  min-height: 44px;
+  grid-template-columns: 32px 1fr 18px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+  color: #202938;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pattern-button svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pattern-preview {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.pattern-cell {
+  border-radius: 2px;
+  background: #b8c2d4;
+}
+
+.pattern-dialog {
+  width: min(520px, calc(100% - 24px));
+}
+
+.pattern-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pattern-option {
+  display: grid;
+  min-height: 112px;
+  place-items: center;
+  gap: 6px;
+  padding: 8px 5px;
+  border: 1px solid #e1e5ec;
+  border-radius: 12px;
+  color: #202938;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pattern-option:hover,
+.pattern-option.selected {
+  border-color: #253e68;
+  background: #f7f9fd;
+}
+
+.pattern-option .pattern-preview {
+  width: 68px;
+  height: 68px;
+  gap: 3px;
+}
+
+.pattern-option-name {
+  max-width: 100%;
+  font-size: 11px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
 .settings-panel input[type="color"] {
   width: 100%;
   height: 44px;
@@ -412,6 +543,7 @@ body {
 }
 
 .setting-field select:focus-visible,
+.grid-pattern-picker:focus-visible,
 .border-size-field input:focus-visible,
 .corner-radius-field input:focus-visible,
 .gutter-size-field input:focus-visible,
@@ -530,6 +662,44 @@ body {
 
   .photo-grid {
     border-radius: 0;
+  }
+  .pattern-options {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .pattern-dialog {
+    width: calc(100% - 16px);
+  }
+
+  .pattern-dialog .settings-form {
+    padding: 18px 12px 14px;
+  }
+
+  .pattern-dialog .dialog-heading {
+    margin-bottom: 14px;
+  }
+
+  .pattern-dialog .dialog-heading h2 {
+    font-size: 20px;
+  }
+
+  .pattern-option {
+    min-height: 92px;
+    gap: 4px;
+    padding: 6px 3px;
+    border-radius: 9px;
+  }
+
+  .pattern-option .pattern-preview {
+    width: 54px;
+    height: 54px;
+    gap: 2px;
+  }
+
+  .pattern-option-name {
+    font-size: 9px;
+    line-height: 1.1;
   }
 
   .photo-card-empty {
