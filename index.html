@@ -14,24 +14,90 @@
   <link rel="stylesheet" href="assets/index.css">
 </head>
 <body>
-  <main class="app-shell">
+  <main class="app-shell" inert>
     <header class="app-header">
       <a class="app-brand" href="./" aria-label="PhotoGrid home">
         <img src="assets/icons/photo-grid-192.png" width="36" height="36" alt="">
         <span>PhotoGrid</span>
       </a>
+      <nav class="header-actions" aria-label="Photo grid actions">
+        <button class="header-action" id="reset-button" type="button" aria-label="Reset grid">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.3M3.5 4.5V11h6.5"></path></svg>
+          <span class="header-action-label">Reset</span>
+        </button>
+        <button class="header-action header-action-primary" id="save-photos-button" type="button" aria-label="Save to Photos" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
+          <span class="header-action-label">Save to Photos</span>
+        </button>
+        <button class="header-action" id="add-photos-button" type="button" aria-label="Add photos" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+          <span class="header-action-label">Add photos</span>
+        </button>
+      </nav>
     </header>
-    <section class="workspace" aria-labelledby="page-title">
-      <div class="intro">
-        <p class="eyebrow">A little space for your memories</p>
-        <h1 id="page-title">Your photos, together.</h1>
-        <p class="intro-copy">A simple canvas for creating a PhotoGrid.</p>
-      </div>
-      <div class="grid-placeholder" aria-label="PhotoGrid workspace">
-        <img src="assets/icons/photo-grid-original.png" alt="">
-        <p>Your PhotoGrid will start here.</p>
-      </div>
+    <section class="workspace" aria-label="Photo grid workspace">
+      <input id="photo-picker" type="file" accept="image/*" multiple hidden>
+      <div class="photo-grid" id="photo-grid" aria-label="Photo grid"></div>
+      <section class="settings-panel" aria-labelledby="settings-title">
+        <h2 id="settings-title">Grid settings</h2>
+        <div class="settings-controls">
+          <label class="setting-field">
+            <span>Photo shape</span>
+            <select id="aspect-ratio">
+              <option value="1 / 1">1:1 · Square</option>
+              <option value="2 / 3">2:3 · Portrait</option>
+              <option value="3 / 2">3:2 · Landscape</option>
+              <option value="5 / 7">5:7 · Portrait</option>
+              <option value="7 / 5">7:5 · Landscape</option>
+              <option value="9 / 16">9:16 · Story</option>
+              <option value="16 / 9">16:9 · Widescreen</option>
+            </select>
+          </label>
+          <label class="setting-field">
+            <span>Grid layout</span>
+            <select id="grid-size">
+              <option value="2">2 × 2</option>
+              <option value="3">3 × 3</option>
+              <option value="4">4 × 4</option>
+            </select>
+          </label>
+          <label class="setting-field edge-setting" for="edge-width">
+            <span>Edge width <output id="edge-width-value" for="edge-width">8 px</output></span>
+            <input id="edge-width" type="range" min="0" max="24" step="1" value="8">
+          </label>
+          <label class="setting-field edge-color-field" for="edge-color">
+            <span>Edge color</span>
+            <input id="edge-color" type="color" value="#f1f3f7">
+          </label>
+        </div>
+      </section>
     </section>
   </main>
+  <dialog class="settings-dialog" id="reset-dialog" aria-labelledby="reset-title">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading">
+        <h2 id="reset-title">Reset grid?</h2>
+        <button class="icon-button dialog-close" type="submit" value="cancel" aria-label="Close reset confirmation">×</button>
+      </div>
+      <p class="dialog-copy">This will remove all photos. Your grid settings will stay the same.</p>
+      <div class="dialog-actions">
+        <button class="cancel-button" type="submit" value="cancel">Cancel</button>
+        <button class="save-button" id="confirm-reset-button" type="button">Reset grid</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="settings-dialog" id="app-error-dialog" aria-labelledby="app-error-title">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading">
+        <h2 id="app-error-title">Unable to save</h2>
+        <button class="icon-button dialog-close" type="submit" value="close" aria-label="Close message">×</button>
+      </div>
+      <p class="dialog-copy" id="app-error-message">Unable to save the photo grid. Please try again.</p>
+      <div class="dialog-actions">
+        <button class="save-button" type="submit" value="close">OK</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="assets/app.js"></script>
 </body>
 </html>
