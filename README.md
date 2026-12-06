@@ -46,6 +46,8 @@ These are the app’s configured layouts, not a certification of passport compli
 
 The app does not check head size, change photo backgrounds, or validate passport eligibility. Check the issuing authority’s current requirements before taking and printing a photo.
 
+When editing a photo with a passport preset selected, **Show head guide and ruler** overlays a translucent head-and-shoulders guide with the preset’s print dimensions and available head-size measurements. Use it as a positioning aid only; official requirements vary, and the guide does not validate the photo.
+
 ## Run locally
 
 This is a static HTML, CSS, and JavaScript app. No package installation, build step, or backend is required.

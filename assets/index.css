@@ -671,6 +671,78 @@ body {
   user-select: none;
 }
 
+.photo-editor-head-guide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.photo-editor-head-guide[hidden] {
+  display: none;
+}
+
+.photo-editor-head-guide .head-guide-bust,
+.photo-editor-head-guide .head-guide-face {
+  fill: rgb(255 255 255 / 30%);
+  stroke: rgb(255 255 255 / 88%);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.photo-editor-head-guide .head-guide-hair {
+  fill: rgb(24 34 52 / 16%);
+  stroke: rgb(255 255 255 / 88%);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.photo-editor-head-guide #head-guide-rulers text {
+  fill: #16803c;
+  font-family: Arial, sans-serif;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: rgb(255 255 255 / 80%);
+  stroke-width: 0.35px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  dominant-baseline: middle;
+  text-anchor: middle;
+}
+
+.photo-editor-head-guide .head-guide-face,
+.photo-editor-head-guide .head-guide-hair,
+.photo-editor-head-guide .head-guide-bust {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.head-guide-button {
+  min-height: 40px;
+  margin-top: 12px;
+  padding: 0 13px;
+  border: 1px solid #dfe4ec;
+  border-radius: 10px;
+  color: #42516a;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.head-guide-button:hover {
+  border-color: #cbd3df;
+  color: #253e68;
+  background: #f7f8fb;
+}
+
+.head-guide-button:focus-visible {
+  outline: 3px solid rgb(92 122 176 / 40%);
+  outline-offset: 2px;
+}
+
 .photo-editor-hint {
   margin: 12px 0 0;
   color: #788395;

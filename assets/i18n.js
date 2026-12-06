@@ -40,6 +40,8 @@ const chineseTranslations = {
   'Source code and README': '原始碼及 README', 'Report an issue': '回報問題', 'Got it': '明白了',
   'Adjust photo': '調整相片', 'Close photo editor': '關閉相片編輯器',
   'Photo crop preview. Drag or use arrow keys to reposition.': '相片裁切預覽。拖曳或使用方向鍵調整位置。',
+  'Show head guide and ruler': '顯示頭部指引及尺寸標尺',
+  'Hide head guide and ruler': '隱藏頭部指引及尺寸標尺',
   'Drag the photo to move it. Use the slider to zoom in or out.': '拖曳相片以調整位置，使用滑桿放大或縮小。',
   'Zoom': '縮放', 'Cancel': '取消', 'Save changes': '儲存變更',
   'Choose a 3 × 3 pattern': '選擇 3 × 3 版型', 'Choose 3 × 3 pattern': '選擇 3 × 3 版型',

@@ -183,7 +183,18 @@
       </div>
       <div class="photo-editor-preview" id="photo-editor-preview" tabindex="0" aria-label="Photo crop preview. Drag or use arrow keys to reposition.">
         <img id="photo-editor-image" alt="" draggable="false">
+        <svg class="photo-editor-head-guide" id="photo-editor-head-guide" viewBox="0 0 40 50" preserveAspectRatio="none" aria-hidden="true" hidden>
+          <g id="head-guide-figure">
+            <path class="head-guide-bust" d="M39 88v16c-8 8-19 11-29 15-6 3-9 5-10 6h100c-1-1-4-3-10-6-10-4-21-7-29-15V88"></path>
+            <g transform="translate(50 0) scale(.9 1) translate(-50 0)">
+              <path class="head-guide-face" d="M50 0C31 0 19 14 18 34l-1 14c-5 0-7 6-5 13 1 5 4 8 8 8 2 14 13 27 30 31 17-4 28-17 30-31 4 0 7-3 8-8 2-7 0-13-5-13l-1-14C81 14 69 0 50 0Z"></path>
+              <path class="head-guide-hair" d="M18 50c-5-14-3-34 10-44C35 1 43 0 50 0c17 0 29 11 32 29 2 8 2 15 1 21-5-6-9-13-11-21-12 4-31 4-43-1-2 10-6 17-11 22Z"></path>
+            </g>
+          </g>
+          <g id="head-guide-rulers"></g>
+        </svg>
       </div>
+      <button class="head-guide-button" id="head-guide-button" type="button" aria-pressed="false" hidden>Show head guide and ruler</button>
       <p class="photo-editor-hint">Drag the photo to move it. Use the slider to zoom in or out.</p>
       <label class="setting-field photo-zoom-field" for="photo-zoom">
         <span>Zoom <output id="photo-zoom-value" for="photo-zoom">100%</output></span>

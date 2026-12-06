@@ -9,6 +9,10 @@ const appErrorMessage = document.querySelector("#app-error-message");
 const photoEditorDialog = document.querySelector("#photo-editor-dialog");
 const photoEditorPreview = document.querySelector("#photo-editor-preview");
 const photoEditorImage = document.querySelector("#photo-editor-image");
+const photoEditorHeadGuide = document.querySelector("#photo-editor-head-guide");
+const headGuideFigure = document.querySelector("#head-guide-figure");
+const headGuideRulers = document.querySelector("#head-guide-rulers");
+const headGuideButton = document.querySelector("#head-guide-button");
 const photoZoomInput = document.querySelector("#photo-zoom");
 const photoZoomValue = document.querySelector("#photo-zoom-value");
 const savePhotoEditButton = document.querySelector("#save-photo-edit-button");
@@ -43,7 +47,9 @@ const databaseVersion = 1;
 const stateStoreName = "app-state";
 const savedStateKey = "current";
 const supportedAspectRatios = ["1 / 1", "2 / 3", "3 / 2", "5 / 7", "7 / 5", "9 / 16", "16 / 9"];
-function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, guidance) {
+function createPassportPreset(
+  id, photoWidth, photoHeight, columns, portrait, guidance, headRange = null, headTopGap = null,
+) {
   const borderSize = 20;
   const pixelsPerInch = 1000;
   const width = (portrait ? 4 : 6) * pixelsPerInch;
@@ -56,7 +62,7 @@ function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, gu
   const gutterY = (height - rows * tileHeight) / (rows + 1);
   return {
     width, height, columns, rows, tileWidth, tileHeight, gutterX, gutterY,
-    photoWidth, photoHeight, portrait, guidance,
+    photoWidth, photoHeight, portrait, guidance, headRange, headTopGap,
     settings: {
       preset: id,
       aspectRatio: `${photoWidth} / ${photoHeight}`,
@@ -76,11 +82,11 @@ const passportPresets = {
   "4r-home-return-permit": createPassportPreset("4r-home-return-permit", 33, 48, 2, true,
     "Use a photo taken within six months against a pure white background. The printed photo is 33 × 48 mm, with a 30 × 40 mm effective area. A matching photo-validation receipt is required; this app does not provide one."),
   "4r-australia-passport": createPassportPreset("4r-australia-passport", 35, 45, 4, false,
-    "Chin to crown: 32–36 mm. Use a photo taken against a white or light grey background."),
+    "Chin to crown: 32–36 mm. Use a photo taken against a white or light grey background.", [32, 36]),
   "4r-uk-passport": createPassportPreset("4r-uk-passport", 35, 45, 4, false,
-    "Chin to crown: 29–34 mm. Use a photo taken against a cream or light grey background."),
+    "Chin to crown: 29–34 mm. Use a photo taken against a cream or light grey background.", [29, 34]),
   "4r-hongkong-passport": createPassportPreset("4r-hongkong-passport", 40, 50, 2, true,
-    "Chin to crown: 32–36 mm. Use a photo taken against a white background."),
+    "Chin to crown: 32–36 mm. Use a photo taken against a white background.", [35, 35], 5),
 };
 function getPassportPreset(id = settings.preset) {
   // Migrate the original single preset to Australia without losing photos.
@@ -802,6 +808,10 @@ function openPhotoEditor(index) {
   draftPhotoEdit = { ...photoEdits[index] };
   photoEditorPreview.style.setProperty("--editor-photo-ratio", settings.aspectRatio);
   photoEditorPreview.style.setProperty("--editor-corner-radius", `${settings.cornerRadius}px`);
+  const passportPreset = getPassportPreset();
+  headGuideButton.hidden = !passportPreset;
+  if (passportPreset) updateHeadGuide(passportPreset);
+  setHeadGuideEnabled(false);
   photoZoomInput.value = String(Math.round(draftPhotoEdit.zoom * 100));
   photoZoomValue.value = `${photoZoomInput.value}%`;
   photoZoomValue.textContent = `${photoZoomInput.value}%`;
@@ -812,6 +822,8 @@ function openPhotoEditor(index) {
 }
 
 function closePhotoEditor() {
+  setHeadGuideEnabled(false);
+  headGuideButton.hidden = true;
   if (photoEditorObjectUrl) {
     URL.revokeObjectURL(photoEditorObjectUrl);
     photoEditorObjectUrl = null;
@@ -824,6 +836,89 @@ function closePhotoEditor() {
   activePhotoIndex = -1;
   draftPhotoEdit = null;
   photoDragOrigin = null;
+}
+
+function addGuideSvgElement(tagName, attributes, text = "") {
+  const element = document.createElementNS("http://www.w3.org/2000/svg", tagName);
+  for (const [name, value] of Object.entries(attributes)) {
+    element.setAttribute(name, String(value));
+  }
+  if (text) element.textContent = text;
+  return element;
+}
+
+function updateHeadGuide(preset) {
+  const { photoWidth, photoHeight, headRange, headTopGap } = preset;
+  const headHeight = headRange
+    ? (headRange[0] + headRange[1]) / 2
+    : photoHeight * 0.7;
+  const topGap = headTopGap ?? (photoHeight - headHeight) / 2;
+  const scale = headHeight / 100;
+  const centerX = photoWidth / 2;
+
+  photoEditorHeadGuide.setAttribute("viewBox", `0 0 ${photoWidth} ${photoHeight}`);
+  headGuideFigure.setAttribute(
+    "transform",
+    `translate(${centerX} ${topGap}) scale(${scale}) translate(-50 0)`,
+  );
+  headGuideRulers.replaceChildren();
+
+  const color = "#16803c";
+  const addLine = (x1, y1, x2, y2) => {
+    headGuideRulers.append(addGuideSvgElement("line", {
+      x1, y1, x2, y2, stroke: color, "stroke-width": 1.1, "vector-effect": "non-scaling-stroke",
+    }));
+  };
+  const addText = (x, y, label, options = {}) => {
+    headGuideRulers.append(addGuideSvgElement("text", {
+      x, y, fill: color, "font-size": 1, "font-family": "Arial, sans-serif",
+      "text-anchor": "middle", "dominant-baseline": "middle", ...options,
+    }, label));
+  };
+  const addVerticalDimension = (x, y1, y2, label, labelX, rotate = true) => {
+    addLine(x, y1, x, y2);
+    const arrow = 0.7;
+    addLine(x - arrow, y1 + arrow, x, y1);
+    addLine(x + arrow, y1 + arrow, x, y1);
+    addLine(x - arrow, y2 - arrow, x, y2);
+    addLine(x + arrow, y2 - arrow, x, y2);
+    addText(labelX, (y1 + y2) / 2, label, rotate ? {
+      transform: `rotate(-90 ${labelX} ${(y1 + y2) / 2})`,
+    } : {});
+  };
+  const heightLineX = 1.4;
+  const headLineX = photoWidth - 1.4;
+  const crownY = topGap;
+  const chinY = topGap + headHeight;
+
+  addVerticalDimension(heightLineX, 0, photoHeight, `${photoHeight} mm`, 3.8);
+  if (headRange) {
+    addVerticalDimension(
+      headLineX, crownY, chinY,
+      `${headRange[0] === headRange[1] ? headRange[0] : `${headRange[0]}–${headRange[1]}`} mm`,
+      photoWidth - 3.8,
+    );
+    const headWidth = headHeight * 0.36;
+    addLine(centerX + headWidth, crownY, headLineX, crownY);
+    addLine(centerX + headWidth, chinY, headLineX, chinY);
+  }
+  if (headTopGap !== null) {
+    addVerticalDimension(headLineX, 0, crownY, `${topGap} mm`, photoWidth - 7, false);
+  }
+
+  const widthLineY = photoHeight - 1.4;
+  addLine(0, widthLineY, photoWidth, widthLineY);
+  addLine(0.7, widthLineY - 0.7, 0, widthLineY);
+  addLine(0.7, widthLineY + 0.7, 0, widthLineY);
+  addLine(photoWidth - 0.7, widthLineY - 0.7, photoWidth, widthLineY);
+  addLine(photoWidth - 0.7, widthLineY + 0.7, photoWidth, widthLineY);
+  addText(centerX, widthLineY - 1.6, `${photoWidth} mm`);
+}
+
+function setHeadGuideEnabled(enabled) {
+  photoEditorHeadGuide.toggleAttribute("hidden", !enabled);
+  headGuideButton.setAttribute("aria-pressed", String(enabled));
+  headGuideButton.textContent = t(enabled ? "Hide head guide and ruler" : "Show head guide and ruler");
 }
 
 function moveEditorPhoto(direction) {
@@ -1205,6 +1300,9 @@ photoPicker.addEventListener("change", () => {
 
 photoEditorImage.addEventListener("load", updateEditorPreview);
 photoEditorDialog.addEventListener("close", closePhotoEditor);
+headGuideButton.addEventListener("click", () => {
+  setHeadGuideEnabled(photoEditorHeadGuide.hasAttribute("hidden"));
+});
 
 photoZoomInput.addEventListener("input", () => {
   if (!draftPhotoEdit) {
