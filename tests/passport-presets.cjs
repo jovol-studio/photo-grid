@@ -46,13 +46,14 @@ function app() {
 }
 
 for (const [country, width, height, count, photoWidth, photoHeight] of [
+  ['home-return-permit', 4000, 6000, 4, 1299, 1890],
   ['australia', 6000, 4000, 8, 1378, 1772],
   ['uk', 6000, 4000, 8, 1378, 1772],
   ['hongkong', 4000, 6000, 4, 1575, 1969],
 ]) {
   test(`${country}: locked layout, external cutting guides, export and persistence`, async () => {
     const { run, elements, canvas } = app();
-    run(`aspectRatioSelect.value = '4r-${country}-passport'; updateSettingsFromControls();`);
+    run(`aspectRatioSelect.value = '${country === 'home-return-permit' ? '4r-home-return-permit' : `4r-${country}-passport`}'; updateSettingsFromControls();`);
     assert.equal(run('getGridRegions().length'), count);
     assert.equal(run('getGridRegions().at(-1).row'), 1);
     for (const id of ['grid-size', 'grid-pattern-picker', 'border-size', 'border-color',

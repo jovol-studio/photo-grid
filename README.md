@@ -38,6 +38,9 @@ Select a passport preset under **Photo shape**, add a portrait, and copy it into
 | Australia | 35 × 45 mm | 8 | 6000 × 4000 px | 6 × 4 inches |
 | UK | 35 × 45 mm | 8 | 6000 × 4000 px | 6 × 4 inches |
 | Hong Kong | 40 × 50 mm | 4 | 4000 × 6000 px | 4 × 6 inches |
+| Home Return Permit (回鄉證) | 33 × 48 mm | 4 | 4000 × 6000 px | 4 × 6 inches |
+
+The 回鄉證 preset uses the printed photo dimensions in the [National Immigration Administration’s photo guide](https://www.nia.gov.cn/n741445/n741619/n894511/c896346/content.html) (checked 6 December 2026): 33 mm wide × 48 mm high, with a 30 × 40 mm effective area. [Hong Kong CTS’s application requirements](https://www.ctshk.com/mep/zh/ch-chinapermit/) also require a recent pure-white-background photo and its matching photo-validation receipt. This preset sets the outer print dimensions; it does not validate the effective area or produce the required digital submission or receipt.
 
 These are the app’s configured layouts, not a certification of passport compliance. Follow the on-screen preset note. Set the physical print size explicitly, disable scaling and cropping, and cut away the external guides. Pixel dimensions alone do not ensure that a printer uses the correct paper size.
 

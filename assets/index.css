@@ -566,6 +566,39 @@ body {
   line-height: 1.6;
 }
 
+.share-app-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.share-app-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.share-app-status {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid #e8ebf1;
+  color: #525c6c;
+  font-size: 14px;
+}
+
+.share-app-status:empty {
+  display: none;
+}
+
+#share-app-link {
+  width: 100%;
+  margin-top: 8px;
+}
+
 .about-brand {
   display: flex;
   align-items: center;

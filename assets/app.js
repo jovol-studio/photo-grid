@@ -73,6 +73,8 @@ function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, gu
 }
 
 const passportPresets = {
+  "4r-home-return-permit": createPassportPreset("4r-home-return-permit", 33, 48, 2, true,
+    "Use a photo taken within six months against a pure white background. The printed photo is 33 × 48 mm, with a 30 × 40 mm effective area. A matching photo-validation receipt is required; this app does not provide one."),
   "4r-australia-passport": createPassportPreset("4r-australia-passport", 35, 45, 4, false,
     "Chin to crown: 32–36 mm. Use a photo taken against a white or light grey background."),
   "4r-uk-passport": createPassportPreset("4r-uk-passport", 35, 45, 4, false,
@@ -1298,7 +1300,41 @@ document.querySelector('#language-button').addEventListener('click', () => {
 });
 
 aboutButton.addEventListener("click", () => {
+  document.querySelector("#share-app-status").textContent = "";
+  document.querySelector("#share-app-link").hidden = true;
   aboutDialog.showModal();
+});
+
+document.querySelector("#share-app-button").addEventListener("click", async () => {
+  const button = document.querySelector("#share-app-button");
+  const status = document.querySelector("#share-app-status");
+  const link = document.querySelector("#share-app-link");
+  const url = document.querySelector('link[rel="canonical"]').href;
+  button.disabled = true;
+  status.textContent = "";
+  link.hidden = true;
+  try {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: "PhotoGrid", url });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      status.textContent = t("Link copied! Share it with your friends.");
+    } catch {
+      status.textContent = t("Copy this link to share PhotoGrid.");
+      link.value = url;
+      link.hidden = false;
+      link.focus();
+      link.select();
+    }
+  } finally {
+    button.disabled = false;
+  }
 });
 
 resetButton.addEventListener("click", () => {

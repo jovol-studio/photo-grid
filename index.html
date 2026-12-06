@@ -80,6 +80,7 @@
               <option value="4r-australia-passport">4R Australia Passport</option>
               <option value="4r-hongkong-passport">4R Hongkong Passport</option>
               <option value="4r-uk-passport">4R UK Passport</option>
+              <option value="4r-home-return-permit">4R Home Return Permit</option>
             </select>
           </label>
           <div class="setting-field">
@@ -150,7 +151,7 @@
       </section>
       <section class="about-section" aria-labelledby="about-passport-title">
         <h3 id="about-passport-title">Passport photo prints</h3>
-        <p>Choose an Australia, Hong Kong, or UK 4R passport preset under Photo shape. Add your portrait and copy it into the other tiles. Print on 4 × 6 inch paper at the size and orientation shown in the preset note, with no scaling or cropping.</p>
+        <p>Choose an Australia, Hong Kong, UK, or Home Return Permit 4R preset under Photo shape. Add your portrait and copy it into the other tiles. Print on 4 × 6 inch paper at the size and orientation shown in the preset note, with no scaling or cropping.</p>
         <p>These presets arrange photos for printing. They do not check head size, change backgrounds, or guarantee passport acceptance. Check the issuing authority’s current photo requirements before printing.</p>
       </section>
       <section class="about-section" aria-labelledby="about-storage-title">
@@ -163,7 +164,13 @@
         <p>PhotoGrid is licensed under the GNU General Public License v3.0. See the <a href="LICENSE" target="_blank" rel="noopener">full license</a> for terms.</p>
         <p><a href="https://github.com/jovol-studio/photo-grid" target="_blank" rel="noopener">Source code and README</a> · <a href="https://github.com/jovol-studio/photo-grid/issues" target="_blank" rel="noopener">Report an issue</a></p>
       </section>
+      <p class="share-app-status" id="share-app-status" role="status"></p>
+      <input id="share-app-link" type="url" aria-label="App link" readonly hidden>
       <div class="dialog-actions">
+        <button class="cancel-button share-app-button" id="share-app-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
+          <span>Share app</span>
+        </button>
         <button class="save-button" type="submit">Got it</button>
       </div>
     </form>
