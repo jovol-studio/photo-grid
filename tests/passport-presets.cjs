@@ -61,6 +61,7 @@ for (const [country, width, height, count, photoWidth, photoHeight] of [
       assert.equal(elements.get(`#${id}`).disabled, true, id);
     }
     assert.equal(elements.get('#aspect-ratio').disabled, undefined);
+    assert.equal(Boolean(elements.get('#passport-grid-option')), true);
     await run('createGridImage()');
     assert.equal(canvas().width, width);
     assert.equal(canvas().height, height);

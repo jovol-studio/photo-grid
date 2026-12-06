@@ -408,11 +408,27 @@ function showAppError(title, message) {
 function syncSettingsControls() {
   const passportLayout = getPassportPreset();
   const locked = Boolean(passportLayout);
+  let passportGridOption = document.querySelector("#passport-grid-option");
+  if (locked) {
+    if (!passportGridOption) {
+      passportGridOption = document.createElement("option");
+      passportGridOption.id = "passport-grid-option";
+      passportGridOption.value = "passport";
+      if (typeof gridSizeSelect.insertBefore === "function") {
+        gridSizeSelect.insertBefore(passportGridOption, gridSizeSelect.firstChild);
+      }
+    }
+  } else if (passportGridOption) {
+    if (typeof passportGridOption.remove === "function") {
+      passportGridOption.remove();
+    } else if (typeof passportGridOption.parentNode?.removeChild === "function") {
+      passportGridOption.parentNode.removeChild(passportGridOption);
+    }
+  }
   document.querySelector(".settings-controls").classList.toggle("passport-settings", locked);
   aspectRatioSelect.value = locked ? settings.preset : settings.aspectRatio;
   gridSizeSelect.value = locked ? "passport" : String(settings.columns);
   document.querySelector("#passport-preset-note").hidden = !locked;
-  document.querySelector("#passport-grid-option").hidden = !locked;
   [gridSizeSelect, gridPatternPicker, borderSizeInput, borderColorInput,
     backgroundColorInput, cornerRadiusInput, gutterSizeInput, gutterColorInput]
     .forEach((control) => { control.disabled = locked; });
