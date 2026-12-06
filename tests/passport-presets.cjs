@@ -121,3 +121,25 @@ test('startup recovery clears an unreadable saved grid record', async () => {
   await run('clearSavedStateAfterRestoreError()');
   assert.equal(run('deletedSavedKey'), 'current');
 });
+
+test('style-only setting updates preserve the existing grid elements', () => {
+  const { run } = app();
+  run(`let gridRebuilds = 0;
+    let borderCssValue;
+    photoGrid.replaceChildren = () => { gridRebuilds += 1; };
+    photoGrid.style.setProperty = (name, value) => {
+      if (name === '--border-size') borderCssValue = value;
+    };
+    aspectRatioSelect.value = '1 / 1';
+    gridSizeSelect.value = '2';
+    borderSizeInput.value = '12';
+    borderColorInput.value = '#112233';
+    backgroundColorInput.value = '#ffffff';
+    cornerRadiusInput.value = '10';
+    gutterSizeInput.value = '10';
+    gutterColorInput.value = '#ffffff';
+    updateSettingsFromControls(false, false);`);
+  assert.equal(run('settings.borderSize'), 12);
+  assert.equal(run('borderCssValue'), '12px');
+  assert.equal(run('gridRebuilds'), 0);
+});

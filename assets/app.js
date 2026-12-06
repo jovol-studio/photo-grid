@@ -255,6 +255,19 @@ function updateGridTrackSize() {
   );
 }
 
+function updateGridStyles() {
+  photoGrid.classList.toggle("passport-grid", isPassportPreset());
+  ["column-gap", "row-gap", "padding"].forEach((property) => photoGrid.style.removeProperty(property));
+  photoGrid.style.setProperty("--border-size", `${settings.borderSize}px`);
+  photoGrid.style.setProperty("--border-color", settings.borderColor);
+  photoGrid.style.setProperty("--background-color", settings.backgroundColor);
+  photoGrid.style.setProperty("--corner-radius", `${settings.cornerRadius}px`);
+  photoGrid.style.setProperty("--gutter-size", `${settings.gutterSize}px`);
+  photoGrid.style.setProperty("--gutter-color", settings.gutterColor);
+  photoGrid.style.setProperty("--grid-columns", settings.columns);
+  updateGridTrackSize();
+}
+
 function createDefaultPhotoEdit() {
   return { zoom: 1, positionX: 0.5, positionY: 0.5 };
 }
@@ -650,6 +663,23 @@ async function initializeApp() {
   appShell.inert = false;
 }
 
+function renderGridKeepingSettingsInView() {
+  const settingsPanel = document.querySelector(".settings-panel");
+  if (!settingsPanel.getBoundingClientRect || typeof window === "undefined") {
+    renderGrid();
+    return;
+  }
+
+  const activeElement = document.activeElement;
+  const anchor = settingsPanel.contains?.(activeElement) ? activeElement : settingsPanel;
+  const anchorTop = anchor.getBoundingClientRect().top;
+  renderGrid();
+  const scrollAdjustment = anchor.getBoundingClientRect().top - anchorTop;
+  if (scrollAdjustment) {
+    window.scrollBy(0, scrollAdjustment);
+  }
+}
+
 function getGridRegions() {
   const columns = settings.columns;
   if ((columns !== 3 && columns !== 4) || settings.pattern === "classic") {
@@ -738,16 +768,7 @@ function renderGrid() {
   objectUrls.forEach((url) => URL.revokeObjectURL(url));
   objectUrls = [];
   photoGrid.replaceChildren();
-  photoGrid.classList.toggle("passport-grid", isPassportPreset());
-  ["column-gap", "row-gap", "padding"].forEach((property) => photoGrid.style.removeProperty(property));
-  photoGrid.style.setProperty("--border-size", `${settings.borderSize}px`);
-  photoGrid.style.setProperty("--border-color", settings.borderColor);
-  photoGrid.style.setProperty("--background-color", settings.backgroundColor);
-  photoGrid.style.setProperty("--corner-radius", `${settings.cornerRadius}px`);
-  photoGrid.style.setProperty("--gutter-size", `${settings.gutterSize}px`);
-  photoGrid.style.setProperty("--gutter-color", settings.gutterColor);
-  photoGrid.style.setProperty("--grid-columns", settings.columns);
-  updateGridTrackSize();
+  updateGridStyles();
   updatePatternPickerControl();
   photoGrid.setAttribute("aria-label", t('{rows} rows by {columns} columns photo grid', { rows: isPassportPreset() ? 2 : settings.columns, columns: settings.columns }));
   const regions = getGridRegions();
@@ -1245,13 +1266,13 @@ async function saveGridToPhotos() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function updateSettingsFromControls(persist = true) {
+function updateSettingsFromControls(persist = true, rebuildGrid = true) {
   const selectedPreset = getPassportPreset(aspectRatioSelect.value);
   if (selectedPreset) {
     if (!isPassportPreset()) previousCustomSettings = { ...settings };
     Object.assign(settings, selectedPreset.settings);
     syncSettingsControls();
-    renderGrid();
+    renderGridKeepingSettingsInView();
     if (persist) persistState();
     return;
   }
@@ -1271,7 +1292,11 @@ function updateSettingsFromControls(persist = true) {
   settings.cornerRadius = Number(cornerRadiusInput.value);
   settings.gutterSize = Number(gutterSizeInput.value);
   settings.gutterColor = gutterColorInput.value;
-  renderGrid();
+  if (rebuildGrid) {
+    renderGridKeepingSettingsInView();
+  } else {
+    updateGridStyles();
+  }
   if (persist) {
     persistState();
   }
@@ -1325,21 +1350,21 @@ addPhotoDialog.addEventListener("close", () => {
 borderSizeInput.addEventListener("input", () => {
   borderSizeValue.value = `${borderSizeInput.value} px`;
   borderSizeValue.textContent = `${borderSizeInput.value} px`;
-  updateSettingsFromControls(false);
+  updateSettingsFromControls(false, false);
 });
 
 borderSizeInput.addEventListener("change", () => persistState());
 
-borderColorInput.addEventListener("input", () => updateSettingsFromControls(false));
+borderColorInput.addEventListener("input", () => updateSettingsFromControls(false, false));
 borderColorInput.addEventListener("change", () => persistState());
 
-backgroundColorInput.addEventListener("input", () => updateSettingsFromControls(false));
+backgroundColorInput.addEventListener("input", () => updateSettingsFromControls(false, false));
 backgroundColorInput.addEventListener("change", () => persistState());
 
 cornerRadiusInput.addEventListener("input", () => {
   cornerRadiusValue.value = `${cornerRadiusInput.value} px`;
   cornerRadiusValue.textContent = `${cornerRadiusInput.value} px`;
-  updateSettingsFromControls(false);
+  updateSettingsFromControls(false, false);
 });
 
 cornerRadiusInput.addEventListener("change", () => persistState());
@@ -1347,12 +1372,12 @@ cornerRadiusInput.addEventListener("change", () => persistState());
 gutterSizeInput.addEventListener("input", () => {
   gutterSizeValue.value = `${gutterSizeInput.value} px`;
   gutterSizeValue.textContent = `${gutterSizeInput.value} px`;
-  updateSettingsFromControls(false);
+  updateSettingsFromControls(false, false);
 });
 
 gutterSizeInput.addEventListener("change", () => persistState());
 
-gutterColorInput.addEventListener("input", () => updateSettingsFromControls(false));
+gutterColorInput.addEventListener("input", () => updateSettingsFromControls(false, false));
 gutterColorInput.addEventListener("change", () => persistState());
 
 addPhotosButton.addEventListener("click", () => {
