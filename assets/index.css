@@ -12,6 +12,8 @@
 
 * {
   box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
@@ -19,6 +21,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background: #f8f9fc;
+  -webkit-touch-callout: none;
 }
 
 .app-shell {
