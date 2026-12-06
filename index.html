@@ -61,18 +61,54 @@
               <option value="4">4 × 4</option>
             </select>
           </label>
-          <label class="setting-field edge-setting" for="edge-width">
-            <span>Edge width <output id="edge-width-value" for="edge-width">8 px</output></span>
-            <input id="edge-width" type="range" min="0" max="24" step="1" value="8">
+          <label class="setting-field border-color-field" for="border-color">
+            <span>Border color</span>
+            <input id="border-color" type="color" value="#f1f3f7">
           </label>
-          <label class="setting-field edge-color-field" for="edge-color">
-            <span>Edge color</span>
-            <input id="edge-color" type="color" value="#f1f3f7">
+          <label class="setting-field border-size-field" for="border-size">
+            <span>Border size <output id="border-size-value" for="border-size">2 px</output></span>
+            <input id="border-size" type="range" min="0" max="24" step="1" value="2">
+          </label>
+          <label class="setting-field gutter-color-field" for="gutter-color">
+            <span>Gutter color</span>
+            <input id="gutter-color" type="color" value="#ffffff">
+          </label>
+          <label class="setting-field gutter-size-field" for="gutter-size">
+            <span>Gutter size <output id="gutter-size-value" for="gutter-size">10 px</output></span>
+            <input id="gutter-size" type="range" min="0" max="32" step="1" value="10">
+          </label>
+          <label class="setting-field background-color-field" for="background-color">
+            <span>Background color</span>
+            <input id="background-color" type="color" value="#ffffff">
+          </label>
+          <label class="setting-field corner-radius-field" for="corner-radius">
+            <span>Corner radius <output id="corner-radius-value" for="corner-radius">10 px</output></span>
+            <input id="corner-radius" type="range" min="0" max="32" step="1" value="10">
           </label>
         </div>
       </section>
     </section>
   </main>
+  <dialog class="settings-dialog photo-editor-dialog" id="photo-editor-dialog" aria-labelledby="photo-editor-title">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading">
+        <h2 id="photo-editor-title">Adjust photo</h2>
+        <button class="icon-button dialog-close" type="submit" value="cancel" aria-label="Close photo editor">×</button>
+      </div>
+      <div class="photo-editor-preview" id="photo-editor-preview" tabindex="0" aria-label="Photo crop preview. Drag or use arrow keys to reposition.">
+        <img id="photo-editor-image" alt="" draggable="false">
+      </div>
+      <p class="photo-editor-hint">Drag the photo to move it. Use the slider to zoom in or out.</p>
+      <label class="setting-field photo-zoom-field" for="photo-zoom">
+        <span>Zoom <output id="photo-zoom-value" for="photo-zoom">100%</output></span>
+        <input id="photo-zoom" type="range" min="100" max="300" step="1" value="100">
+      </label>
+      <div class="dialog-actions">
+        <button class="cancel-button" type="submit" value="cancel">Cancel</button>
+        <button class="save-button" id="save-photo-edit-button" type="button">Save changes</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="settings-dialog" id="reset-dialog" aria-labelledby="reset-title">
     <form method="dialog" class="settings-form">
       <div class="dialog-heading">
