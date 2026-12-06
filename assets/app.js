@@ -42,13 +42,14 @@ const stateStoreName = "app-state";
 const savedStateKey = "current";
 const supportedAspectRatios = ["1 / 1", "2 / 3", "3 / 2", "5 / 7", "7 / 5", "9 / 16", "16 / 9"];
 function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, guidance) {
-  const borderSize = 2;
-  const width = portrait ? 1200 : 1800;
-  const height = portrait ? 1800 : 1200;
+  const borderSize = 20;
+  const pixelsPerInch = 1000;
+  const width = (portrait ? 4 : 6) * pixelsPerInch;
+  const height = (portrait ? 6 : 4) * pixelsPerInch;
   const rows = 2;
   // Preserve the required photo area; the cutting guide surrounds it.
-  const tileWidth = Math.round(photoWidth / 25.4 * 300) + borderSize * 2;
-  const tileHeight = Math.round(photoHeight / 25.4 * 300) + borderSize * 2;
+  const tileWidth = Math.round(photoWidth / 25.4 * pixelsPerInch) + borderSize * 2;
+  const tileHeight = Math.round(photoHeight / 25.4 * pixelsPerInch) + borderSize * 2;
   const gutterX = (width - columns * tileWidth) / (columns + 1);
   const gutterY = (height - rows * tileHeight) / (rows + 1);
   return {
@@ -64,7 +65,7 @@ function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, gu
       backgroundColor: "#000000",
       cornerRadius: 0,
       gutterSize: Math.round(gutterX),
-      gutterColor: "#808080",
+      gutterColor: "#d3d3d3",
     },
   };
 }
@@ -228,7 +229,7 @@ function updateGridTrackSize() {
     photoGrid.style.columnGap = `${passportLayout.gutterX * scale}px`;
     photoGrid.style.rowGap = `${passportLayout.gutterY * scale}px`;
     photoGrid.style.padding = `${passportLayout.gutterY * scale}px ${passportLayout.gutterX * scale}px`;
-    photoGrid.style.setProperty("--border-size", `${2 * scale}px`);
+    photoGrid.style.setProperty("--border-size", `${passportLayout.settings.borderSize * scale}px`);
     photoGrid.style.setProperty("--grid-row-height", `${passportLayout.tileHeight * scale}px`);
     return;
   }
@@ -424,7 +425,7 @@ function syncSettingsControls() {
       `${passportLayout.rows} × ${passportLayout.columns}`;
     document.querySelector("#passport-preset-note").textContent =
       `Locked preset · ${visibleCapacity()} photos, each ${passportLayout.photoWidth} × ${passportLayout.photoHeight} mm, ` +
-      `with white 2 px cutting guides outside the photo area. Cut away the guides. ` +
+      `with white ${passportLayout.settings.borderSize} px cutting guides outside the photo area. Cut away the guides. ` +
       `Export: ${passportLayout.width} × ${passportLayout.height} px. ` +
       `Print at ${passportLayout.portrait ? "4 × 6" : "6 × 4"} inches with no scaling or cropping. ` +
       `${passportLayout.guidance} The app does not check head size or change the background in your photo. ` +

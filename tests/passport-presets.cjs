@@ -45,9 +45,9 @@ function app() {
 }
 
 for (const [country, width, height, count, photoWidth, photoHeight] of [
-  ['australia', 1800, 1200, 8, 413, 531],
-  ['uk', 1800, 1200, 8, 413, 531],
-  ['hongkong', 1200, 1800, 4, 472, 591],
+  ['australia', 6000, 4000, 8, 1378, 1772],
+  ['uk', 6000, 4000, 8, 1378, 1772],
+  ['hongkong', 4000, 6000, 4, 1575, 1969],
 ]) {
   test(`${country}: locked layout, external cutting guides, export and persistence`, async () => {
     const { run, elements, canvas } = app();
@@ -68,11 +68,11 @@ for (const [country, width, height, count, photoWidth, photoHeight] of [
       assert.equal(rect.radius, 0);
       assert.ok(rect.x >= 0 && rect.x + rect.width <= width);
       assert.ok(rect.y >= 0 && rect.y + rect.height <= height);
-      assert.equal(rect.width, photoWidth + (index % 2 ? 0 : 4));
-      assert.equal(rect.height, photoHeight + (index % 2 ? 0 : 4));
+      assert.equal(rect.width, photoWidth + (index % 2 ? 0 : 40));
+      assert.equal(rect.height, photoHeight + (index % 2 ? 0 : 40));
       if (index % 2) {
-        assert.equal(rect.x - rectangles[index - 1].x, 2);
-        assert.equal(rect.y - rectangles[index - 1].y, 2);
+        assert.ok(Math.abs(rect.x - rectangles[index - 1].x - 20) < 1e-9);
+        assert.ok(Math.abs(rect.y - rectangles[index - 1].y - 20) < 1e-9);
       }
     });
     run(`restoreSavedState({version:1, settings:{...settings, borderColor:'#ff0000'}, photos:[]}); syncSettingsControls();`);
