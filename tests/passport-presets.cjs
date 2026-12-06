@@ -1,0 +1,100 @@
+// Run with: node --test tests/passport-presets.cjs
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+function app() {
+  const elements = new Map();
+  const element = () => ({
+    dataset: {}, value: '', clientWidth: 900,
+    style: { setProperty() {}, removeProperty() {} },
+    classList: { toggle() {} }, setAttribute() {}, addEventListener() {},
+    replaceChildren() {}, append() {},
+  });
+  let canvas;
+  const sandbox = {
+    Blob, URL, console, setTimeout,
+    ResizeObserver: class { observe() {} disconnect() {} },
+    getComputedStyle: () => ({ paddingLeft: '10', paddingRight: '10', columnGap: '10' }),
+    document: {
+      querySelector(id) {
+        if (!elements.has(id)) elements.set(id, element());
+        return elements.get(id);
+      },
+      createElement(tag) {
+        if (tag !== 'canvas') return element();
+        return canvas = {
+          getContext: () => ({ fillRect() {} }),
+          toBlob: (callback) => callback(new Blob(['png'])),
+        };
+      },
+    },
+  };
+  vm.createContext(sandbox);
+  const run = (code) => vm.runInContext(code, sandbox);
+  run(fs.readFileSync(require.resolve('../assets/app.js'), 'utf8')
+    .replace(/initializeApp\(\);\s*$/, ''));
+  run(`persistenceAvailable = false;
+    const rectangles = [];
+    traceRoundedRect = (context, x, y, width, height, radius) => {
+      rectangles.push({x, y, width, height, radius});
+      context.fill = () => {};
+    };`);
+  return { run, elements, canvas: () => canvas };
+}
+
+for (const [country, width, height, count, photoWidth, photoHeight] of [
+  ['australia', 1800, 1200, 8, 413, 531],
+  ['uk', 1800, 1200, 8, 413, 531],
+  ['hongkong', 1200, 1800, 4, 472, 591],
+]) {
+  test(`${country}: locked layout, external cutting guides, export and persistence`, async () => {
+    const { run, elements, canvas } = app();
+    run(`aspectRatioSelect.value = '4r-${country}-passport'; updateSettingsFromControls();`);
+    assert.equal(run('getGridRegions().length'), count);
+    assert.equal(run('getGridRegions().at(-1).row'), 1);
+    for (const id of ['grid-size', 'grid-pattern-picker', 'border-size', 'border-color',
+      'background-color', 'corner-radius', 'gutter-size', 'gutter-color']) {
+      assert.equal(elements.get(`#${id}`).disabled, true, id);
+    }
+    assert.equal(elements.get('#aspect-ratio').disabled, undefined);
+    await run('createGridImage()');
+    assert.equal(canvas().width, width);
+    assert.equal(canvas().height, height);
+    const rectangles = JSON.parse(run('JSON.stringify(rectangles)'));
+    assert.equal(rectangles.length, count * 2);
+    rectangles.forEach((rect, index) => {
+      assert.equal(rect.radius, 0);
+      assert.ok(rect.x >= 0 && rect.x + rect.width <= width);
+      assert.ok(rect.y >= 0 && rect.y + rect.height <= height);
+      assert.equal(rect.width, photoWidth + (index % 2 ? 0 : 4));
+      assert.equal(rect.height, photoHeight + (index % 2 ? 0 : 4));
+      if (index % 2) {
+        assert.equal(rect.x - rectangles[index - 1].x, 2);
+        assert.equal(rect.y - rectangles[index - 1].y, 2);
+      }
+    });
+    run(`restoreSavedState({version:1, settings:{...settings, borderColor:'#ff0000'}, photos:[]}); syncSettingsControls();`);
+    assert.equal(elements.get('#border-color').value, '#ffffff');
+    assert.equal(run('visibleCapacity()'), count);
+  });
+}
+
+test('switching presets restores custom settings and old preset migrates to Australia', async () => {
+  const { run, elements, canvas } = app();
+  run(`settings.columns = 3; settings.cornerRadius = 17;
+    aspectRatioSelect.value = '4r-uk-passport'; updateSettingsFromControls();
+    aspectRatioSelect.value = '4r-hongkong-passport'; updateSettingsFromControls();
+    aspectRatioSelect.value = '3 / 2'; updateSettingsFromControls();`);
+  assert.equal(elements.get('#grid-size').disabled, false);
+  assert.equal(run('settings.columns'), 3);
+  assert.equal(run('settings.cornerRadius'), 17);
+  assert.equal(run('getGridRegions().length'), 9);
+  await run('createGridImage()');
+  assert.equal(canvas().width, 2480);
+  assert.equal(canvas().height, 1679);
+  run(`restoreSavedState({version:1, settings:{...settings, preset:'4r-passport-landscape', aspectRatio:'7 / 9', columns:4}, photos:[]}); syncSettingsControls();`);
+  assert.equal(run('settings.preset'), '4r-australia-passport');
+  assert.equal(run('visibleCapacity()'), 8);
+});

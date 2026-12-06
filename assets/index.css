@@ -802,3 +802,12 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.passport-settings .border-color-field,
+.passport-settings .border-size-field,
+.passport-settings .gutter-color-field,
+.passport-settings .gutter-size-field,
+.passport-settings .background-color-field,
+.passport-settings .corner-radius-field {
+  display: none;
+}

@@ -36,31 +36,48 @@ const databaseVersion = 1;
 const stateStoreName = "app-state";
 const savedStateKey = "current";
 const supportedAspectRatios = ["1 / 1", "2 / 3", "3 / 2", "5 / 7", "7 / 5", "9 / 16", "16 / 9"];
-const passportPresetId = "4r-passport-landscape";
-const passportLayout = {
-  width: 1800,
-  height: 1200,
-  columns: 4,
-  rows: 2,
-  // 35 × 45 mm at 300 ppi, rounded to whole pixels (border included).
-  tileWidth: Math.round(35 / 25.4 * 300),
-  tileHeight: Math.round(45 / 25.4 * 300),
+function createPassportPreset(id, photoWidth, photoHeight, columns, portrait, guidance) {
+  const borderSize = 2;
+  const width = portrait ? 1200 : 1800;
+  const height = portrait ? 1800 : 1200;
+  const rows = 2;
+  // Preserve the required photo area; the cutting guide surrounds it.
+  const tileWidth = Math.round(photoWidth / 25.4 * 300) + borderSize * 2;
+  const tileHeight = Math.round(photoHeight / 25.4 * 300) + borderSize * 2;
+  const gutterX = (width - columns * tileWidth) / (columns + 1);
+  const gutterY = (height - rows * tileHeight) / (rows + 1);
+  return {
+    width, height, columns, rows, tileWidth, tileHeight, gutterX, gutterY,
+    photoWidth, photoHeight, portrait, guidance,
+    settings: {
+      preset: id,
+      aspectRatio: `${photoWidth} / ${photoHeight}`,
+      columns,
+      pattern: "classic",
+      borderSize,
+      borderColor: "#ffffff",
+      backgroundColor: "#000000",
+      cornerRadius: 0,
+      gutterSize: Math.round(gutterX),
+      gutterColor: "#808080",
+    },
+  };
+}
+
+const passportPresets = {
+  "4r-australia-passport": createPassportPreset("4r-australia-passport", 35, 45, 4, false,
+    "Chin to crown: 32–36 mm. Use a photo taken against a white or light grey background."),
+  "4r-uk-passport": createPassportPreset("4r-uk-passport", 35, 45, 4, false,
+    "Chin to crown: 29–34 mm. Use a photo taken against a cream or light grey background."),
+  "4r-hongkong-passport": createPassportPreset("4r-hongkong-passport", 40, 50, 2, true,
+    "Chin to crown: 32–36 mm. Use a photo taken against a white background."),
 };
-passportLayout.gutterX = (passportLayout.width - 4 * passportLayout.tileWidth) / 5;
-passportLayout.gutterY = (passportLayout.height - 2 * passportLayout.tileHeight) / 3;
-const passportSettings = {
-  preset: passportPresetId,
-  aspectRatio: "7 / 9",
-  columns: 4,
-  pattern: "classic",
-  borderSize: 2,
-  borderColor: "#ffffff",
-  backgroundColor: "#000000",
-  cornerRadius: 0,
-  gutterSize: Math.round(passportLayout.gutterX),
-  gutterColor: "#808080",
-};
-const isPassportPreset = () => settings.preset === passportPresetId;
+function getPassportPreset(id = settings.preset) {
+  // Migrate the original single preset to Australia without losing photos.
+  if (id === "4r-passport-landscape") id = "4r-australia-passport";
+  return Object.hasOwn(passportPresets, id) ? passportPresets[id] : null;
+}
+const isPassportPreset = () => Boolean(getPassportPreset());
 let previousCustomSettings = null;
 const maximumPhotoZoom = 3;
 const defaultSettings = {
@@ -197,7 +214,8 @@ function updateGridTrackSize() {
   if (!width) {
     return;
   }
-  if (isPassportPreset()) {
+  const passportLayout = getPassportPreset();
+  if (passportLayout) {
     const scale = width / passportLayout.width;
     photoGrid.style.columnGap = `${passportLayout.gutterX * scale}px`;
     photoGrid.style.rowGap = `${passportLayout.gutterY * scale}px`;
@@ -274,7 +292,9 @@ function restoreSavedState(state) {
     throw new Error("The saved PhotoGrid data has an invalid format.");
   }
 
-  const { aspectRatio, columns } = state.settings;
+  const savedPreset = getPassportPreset(state.settings.preset ?? null);
+  const restoredSettings = savedPreset ? savedPreset.settings : state.settings;
+  const { aspectRatio, columns } = restoredSettings;
   const pattern = state.settings.pattern ?? "classic";
   const borderSize = state.settings.borderSize ?? state.settings.edgeWidth;
   const borderColor = state.settings.borderColor ?? state.settings.edgeColor ?? defaultSettings.borderColor;
@@ -284,7 +304,7 @@ function restoreSavedState(state) {
   const gutterColor = state.settings.gutterColor ?? state.settings.gapColor ?? defaultSettings.gutterColor;
   if (
     !(supportedAspectRatios.includes(aspectRatio) ||
-      (state.settings.preset === passportPresetId && aspectRatio === "7 / 9")) ||
+      (savedPreset && aspectRatio === savedPreset.settings.aspectRatio)) ||
     ![2, 3, 4].includes(columns) ||
     !getGridPatterns(columns).some((gridPattern) => gridPattern.id === pattern) ||
     !Number.isInteger(borderSize) ||
@@ -295,7 +315,7 @@ function restoreSavedState(state) {
     cornerRadius > 32 ||
     !Number.isInteger(gutterSize) ||
     gutterSize < 0 ||
-    gutterSize > 32 ||
+    gutterSize > (savedPreset ? 600 : 32) ||
     !/^#[\da-f]{6}$/i.test(borderColor) ||
     !/^#[\da-f]{6}$/i.test(backgroundColor) ||
     !/^#[\da-f]{6}$/i.test(gutterColor)
@@ -349,8 +369,8 @@ function restoreSavedState(state) {
     gutterColor,
   });
   settings.preset = null;
-  if (state.settings.preset === passportPresetId) {
-    Object.assign(settings, passportSettings);
+  if (savedPreset) {
+    Object.assign(settings, savedPreset.settings);
   }
   restoredPhotos.forEach((photo, index) => {
     photos[index] = photo;
@@ -367,9 +387,11 @@ function showAppError(title, message) {
 }
 
 function syncSettingsControls() {
-  const locked = isPassportPreset();
-  aspectRatioSelect.value = locked ? passportPresetId : settings.aspectRatio;
-  gridSizeSelect.value = locked ? passportPresetId : String(settings.columns);
+  const passportLayout = getPassportPreset();
+  const locked = Boolean(passportLayout);
+  document.querySelector(".settings-controls").classList.toggle("passport-settings", locked);
+  aspectRatioSelect.value = locked ? settings.preset : settings.aspectRatio;
+  gridSizeSelect.value = locked ? "passport" : String(settings.columns);
   document.querySelector("#passport-preset-note").hidden = !locked;
   document.querySelector("#passport-grid-option").hidden = !locked;
   [gridSizeSelect, gridPatternPicker, borderSizeInput, borderColorInput,
@@ -384,13 +406,23 @@ function syncSettingsControls() {
   cornerRadiusInput.value = String(settings.cornerRadius);
   cornerRadiusValue.value = `${settings.cornerRadius} px`;
   cornerRadiusValue.textContent = `${settings.cornerRadius} px`;
+  gutterSizeInput.max = locked ? String(Math.max(32, settings.gutterSize)) : "32";
   gutterSizeInput.value = String(settings.gutterSize);
   gutterSizeValue.value = `${settings.gutterSize} px`;
   gutterSizeValue.textContent = `${settings.gutterSize} px`;
   gutterColorInput.value = settings.gutterColor;
   if (locked) {
+    document.querySelector("#passport-grid-option").textContent =
+      `${passportLayout.rows} × ${passportLayout.columns}`;
+    document.querySelector("#passport-preset-note").textContent =
+      `Locked preset · ${visibleCapacity()} photos, each ${passportLayout.photoWidth} × ${passportLayout.photoHeight} mm, ` +
+      `with white 2 px cutting guides outside the photo area. Cut away the guides. ` +
+      `Export: ${passportLayout.width} × ${passportLayout.height} px. ` +
+      `Print at ${passportLayout.portrait ? "4 × 6" : "6 × 4"} inches with no scaling or cropping. ` +
+      `${passportLayout.guidance} The app does not check head size or change the background in your photo. ` +
+      `Select another photo shape to unlock settings.`;
     gutterSizeValue.value = gutterSizeValue.textContent =
-      `${passportLayout.gutterX.toFixed(1)} px H / ${passportLayout.gutterY} px V`;
+      `${passportLayout.gutterX.toFixed(1)} px H / ${passportLayout.gutterY.toFixed(1)} px V`;
   }
 }
 
@@ -566,7 +598,8 @@ function getGridRegions() {
 }
 
 function visibleCapacity() {
-  return isPassportPreset() ? 8 : settings.columns * settings.columns;
+  const preset = getPassportPreset();
+  return preset ? preset.columns * preset.rows : settings.columns * settings.columns;
 }
 
 function layoutGridPhoto(card, image, index) {
@@ -857,7 +890,8 @@ function traceRoundedRect(context, x, y, width, height, radius) {
 async function createGridImage() {
   const [ratioWidth, ratioHeight] = settings.aspectRatio.split("/").map(Number);
   const columns = settings.columns;
-  const passport = isPassportPreset();
+  const passportLayout = getPassportPreset();
+  const passport = Boolean(passportLayout);
   const tileWidth = passport ? passportLayout.tileWidth : 800;
   const tileHeight = passport ? passportLayout.tileHeight : Math.round((tileWidth * ratioHeight) / ratioWidth);
   const gutter = passport ? passportLayout.gutterX : settings.gutterSize * 2;
@@ -977,9 +1011,10 @@ async function saveGridToPhotos() {
 }
 
 function updateSettingsFromControls(persist = true) {
-  if (aspectRatioSelect.value === passportPresetId) {
+  const selectedPreset = getPassportPreset(aspectRatioSelect.value);
+  if (selectedPreset) {
     if (!isPassportPreset()) previousCustomSettings = { ...settings };
-    Object.assign(settings, passportSettings);
+    Object.assign(settings, selectedPreset.settings);
     syncSettingsControls();
     renderGrid();
     if (persist) persistState();
