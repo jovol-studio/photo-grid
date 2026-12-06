@@ -38,10 +38,10 @@
 <body>
   <main class="app-shell" inert>
     <header class="app-header">
-      <a class="app-brand" href="./" aria-label="PhotoGrid home">
+      <button class="app-brand" id="about-button" type="button" aria-label="About PhotoGrid and how to use it" aria-haspopup="dialog" aria-controls="about-dialog">
         <img src="assets/icons/photo-grid-192.png" width="36" height="36" alt="">
         <span>PhotoGrid</span>
-      </a>
+      </button>
       <nav class="header-actions" aria-label="Photo grid actions">
         <button class="header-action" id="reset-button" type="button" aria-label="Reset grid">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11a8.5 8.5 0 1 1 2.2 6.3M3.5 4.5V11h6.5"></path></svg>
@@ -126,6 +126,42 @@
       </section>
     </section>
   </main>
+  <dialog class="settings-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
+    <form method="dialog" class="settings-form">
+      <div class="dialog-heading">
+        <h2 id="about-title">About PhotoGrid</h2>
+        <button class="icon-button dialog-close" type="submit" aria-label="Close about PhotoGrid" autofocus>×</button>
+      </div>
+      <p class="dialog-copy">Bring your photos together. Create a collage or prepare a sheet of passport photos, right in your browser.</p>
+      <section class="about-section" aria-labelledby="about-how-title">
+        <h3 id="about-how-title">How to use</h3>
+        <ol>
+          <li><strong>Add photos.</strong> Tap an empty tile or Add photos to choose images from your device. An empty tile also lets you copy a photo already in the grid.</li>
+          <li><strong>Make it yours.</strong> Choose a photo shape and grid layout. Try the pattern picker for a 3 × 3 grid, then adjust colors, spacing, borders, and corners.</li>
+          <li><strong>Adjust the crop.</strong> Double-click or double-tap a photo (or focus it and press Enter), drag to reposition it, and use the zoom slider. Select Save changes when you are happy with it.</li>
+          <li><strong>Save your grid.</strong> Select Save to Photos. Depending on your browser, choose a destination in the share sheet or download a PNG.</li>
+        </ol>
+      </section>
+      <section class="about-section" aria-labelledby="about-passport-title">
+        <h3 id="about-passport-title">Passport photo prints</h3>
+        <p>Choose an Australia, Hong Kong, or UK 4R passport preset under Photo shape. Add your portrait and copy it into the other tiles. Print on 4 × 6 inch paper at the size and orientation shown in the preset note, with no scaling or cropping.</p>
+        <p>These presets arrange photos for printing. They do not check head size, change backgrounds, or guarantee passport acceptance. Check the issuing authority’s current photo requirements before printing.</p>
+      </section>
+      <section class="about-section" aria-labelledby="about-storage-title">
+        <h3 id="about-storage-title">Your photos and saved work</h3>
+        <p>The grid editor processes photos on your device and saves your work in this browser when storage is available. Clearing site data or using private browsing can remove saved work, so export anything you want to keep. Reset removes photos from the grid and keeps your settings.</p>
+        <p>This site also loads Google Tag Manager, which can run analytics tags.</p>
+      </section>
+      <section class="about-section" aria-labelledby="about-license-title">
+        <h3 id="about-license-title">Open source</h3>
+        <p>PhotoGrid is licensed under the GNU General Public License v3.0. See the <a href="LICENSE" target="_blank" rel="noopener">full license</a> for terms.</p>
+        <p><a href="https://github.com/jovol-studio/photo-grid" target="_blank" rel="noopener">Source code and README</a> · <a href="https://github.com/jovol-studio/photo-grid/issues" target="_blank" rel="noopener">Report an issue</a></p>
+      </section>
+      <div class="dialog-actions">
+        <button class="save-button" type="submit">Got it</button>
+      </div>
+    </form>
+  </dialog>
   <dialog class="settings-dialog photo-editor-dialog" id="photo-editor-dialog" aria-labelledby="photo-editor-title">
     <form method="dialog" class="settings-form">
       <div class="dialog-heading">

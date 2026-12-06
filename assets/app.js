@@ -1,4 +1,6 @@
 const appShell = document.querySelector(".app-shell");
+const aboutButton = document.querySelector("#about-button");
+const aboutDialog = document.querySelector("#about-dialog");
 const resetDialog = document.querySelector("#reset-dialog");
 const confirmResetButton = document.querySelector("#confirm-reset-button");
 const appErrorDialog = document.querySelector("#app-error-dialog");
@@ -1278,6 +1280,10 @@ savePhotoEditButton.addEventListener("click", () => {
   persistState();
   photoEditorDialog.close();
   renderGrid();
+});
+
+aboutButton.addEventListener("click", () => {
+  aboutDialog.showModal();
 });
 
 resetButton.addEventListener("click", () => {
