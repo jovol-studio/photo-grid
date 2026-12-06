@@ -16,6 +16,11 @@ const gridPatternPicker = document.querySelector("#grid-pattern-picker");
 const gridPatternDialog = document.querySelector("#grid-pattern-dialog");
 const gridPatternTitle = document.querySelector("#grid-pattern-title");
 const patternOptions = document.querySelector("#pattern-options");
+const addPhotoDialog = document.querySelector("#add-photo-dialog");
+const closeAddPhotoDialogButton = document.querySelector("#close-add-photo-dialog");
+const choosePhotoButton = document.querySelector("#choose-photo-button");
+const copyPhotosSection = document.querySelector("#copy-photos-section");
+const copyPhotoOptions = document.querySelector("#copy-photo-options");
 const borderSizeInput = document.querySelector("#border-size");
 const borderSizeValue = document.querySelector("#border-size-value");
 const borderColorInput = document.querySelector("#border-color");
@@ -191,6 +196,9 @@ let persistenceAvailable = true;
 let persistenceQueue = Promise.resolve();
 let activePhotoIndex = -1;
 let draftPhotoEdit = null;
+let pendingPhotoIndex = -1;
+let pendingPhotoInput = null;
+let copyPhotoObjectUrls = [];
 let photoEditorObjectUrl = null;
 let photoDragOrigin = null;
 let lastPhotoTap = null;
@@ -731,10 +739,11 @@ function renderGrid() {
           photos[index] = file;
           photoEdits[index] = createDefaultPhotoEdit();
           persistState();
+          addPhotoDialog.close();
           renderGrid();
         }
       });
-      button.addEventListener("click", () => input.click());
+      button.addEventListener("click", () => openAddPhotoDialog(index, input));
       card.append(button, input);
     }
 
@@ -826,6 +835,59 @@ function moveEditorPhoto(direction) {
     return;
   }
   updateEditorPreview();
+}
+
+function clearCopyPhotoOptions() {
+  copyPhotoObjectUrls.forEach((url) => URL.revokeObjectURL(url));
+  copyPhotoObjectUrls = [];
+  copyPhotoOptions.replaceChildren();
+}
+
+function renderCopyPhotoOptions(targetIndex) {
+  clearCopyPhotoOptions();
+  const sourceRegions = getGridRegions().filter(
+    (region) => region.index !== targetIndex && photos[region.index],
+  );
+  copyPhotosSection.hidden = sourceRegions.length === 0;
+
+  sourceRegions.forEach(({ index }) => {
+    const option = document.createElement("button");
+    option.className = "copy-photo-option";
+    option.type = "button";
+    option.setAttribute("aria-label", `Copy photo ${index + 1}`);
+
+    const preview = document.createElement("span");
+    preview.className = "copy-photo-preview";
+    const image = document.createElement("img");
+    image.alt = "";
+    image.draggable = false;
+    image.onload = () => layoutGridPhoto(preview, image, index);
+    image.src = URL.createObjectURL(photos[index]);
+    copyPhotoObjectUrls.push(image.src);
+    preview.append(image);
+
+    const label = document.createElement("span");
+    label.textContent = `Photo ${index + 1}`;
+    option.append(preview, label);
+    option.addEventListener("click", () => {
+      if (pendingPhotoIndex < 0 || !photos[index]) {
+        return;
+      }
+      photos[pendingPhotoIndex] = photos[index];
+      photoEdits[pendingPhotoIndex] = { ...photoEdits[index] };
+      persistState();
+      addPhotoDialog.close();
+      renderGrid();
+    });
+    copyPhotoOptions.append(option);
+  });
+}
+
+function openAddPhotoDialog(index, input) {
+  pendingPhotoIndex = index;
+  pendingPhotoInput = input;
+  renderCopyPhotoOptions(index);
+  addPhotoDialog.showModal();
 }
 
 function addSelectedPhotos(files) {
@@ -1059,6 +1121,28 @@ gridPatternDialog.addEventListener("click", (event) => {
     event.clientY > bounds.bottom;
   if (event.target === gridPatternDialog && clickedOutside) {
     gridPatternDialog.close();
+  }
+});
+closeAddPhotoDialogButton.addEventListener("click", () => addPhotoDialog.close());
+choosePhotoButton.addEventListener("click", () => {
+  const input = pendingPhotoInput;
+  addPhotoDialog.close();
+  input?.click();
+});
+addPhotoDialog.addEventListener("close", () => {
+  clearCopyPhotoOptions();
+  pendingPhotoIndex = -1;
+  pendingPhotoInput = null;
+});
+addPhotoDialog.addEventListener("click", (event) => {
+  const bounds = addPhotoDialog.getBoundingClientRect();
+  const clickedOutside =
+    event.clientX < bounds.left ||
+    event.clientX > bounds.right ||
+    event.clientY < bounds.top ||
+    event.clientY > bounds.bottom;
+  if (event.target === addPhotoDialog && clickedOutside) {
+    addPhotoDialog.close();
   }
 });
 borderSizeInput.addEventListener("input", () => {

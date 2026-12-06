@@ -407,6 +407,90 @@ body {
   stroke-width: 1.5;
 }
 
+.add-photo-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+.choose-photo-button {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #253e68;
+  border-radius: 11px;
+  color: #fff;
+  background: #253e68;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.choose-photo-button:hover {
+  background: #1b3156;
+}
+
+.copy-photos-section {
+  margin-top: 24px;
+}
+
+.copy-photos-section[hidden] {
+  display: none;
+}
+
+.copy-photos-section h3 {
+  margin: 0 0 12px;
+  color: #424c5c;
+  font-size: 14px;
+}
+
+.copy-photo-options {
+  display: grid;
+  max-height: min(44vh, 360px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.copy-photo-option {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  padding: 6px;
+  border: 1px solid #e1e5ec;
+  border-radius: 10px;
+  color: #424c5c;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.copy-photo-option:hover,
+.copy-photo-option:focus-visible {
+  border-color: #253e68;
+  background: #f7f9fd;
+}
+
+.copy-photo-preview {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6px;
+  background: #edf0f5;
+}
+
+.copy-photo-preview img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+
 .remove-photo {
   position: absolute;
   top: 8px;
