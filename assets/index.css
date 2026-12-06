@@ -1071,3 +1071,13 @@ body {
   .app-brand { gap: 6px; font-size: 14px; }
   .header-actions { gap: 4px; }
 }
+
+.site-counter {
+  display: flex;
+  justify-content: center;
+  padding: 0 14px max(12px, env(safe-area-inset-bottom));
+}
+
+.site-counter .statcounter {
+  display: block;
+}
