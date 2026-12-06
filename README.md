@@ -19,6 +19,8 @@ A lightweight browser app for bringing photos together in a grid, customizing co
 
 ## How to use
 
+Use the **globe button** beside Add photos to switch between Traditional Chinese and English. The selected language is remembered in this browser when local storage is available. Switching languages keeps photos and grid settings intact.
+
 1. Tap an empty tile or **Add photos** and choose images from your device. To repeat an image, tap an empty tile and select a photo already in the grid.
 2. Choose **Photo shape** and **Grid layout**. For a 3 × 3 grid, use the pattern picker to explore alternative arrangements.
 3. Double-click or double-tap a photo to adjust its crop, or focus it and press Enter. Drag to reposition it, use the zoom slider, then choose **Save changes**. The crop preview also supports arrow keys.
@@ -59,6 +61,7 @@ Open <http://localhost:8000>. Use a modern browser with JavaScript, Canvas, nati
 index.html                   App controls, dialogs, and sharing metadata
 assets/app.js                Grid rendering, crop editing, storage, and PNG export
 assets/index.css             Responsive styles
+assets/i18n.js                English/Traditional Chinese UI translations
 assets/icons/                App icons
 assets/social/               Social sharing preview
 site.webmanifest             App name, icons, and standalone launch settings
@@ -73,7 +76,7 @@ The manifest supplies home-screen metadata. There is no service worker, so offli
 Run the existing regression tests with Node.js 18 or newer:
 
 ```sh
-node --test tests/passport-presets.cjs
+node --test tests/*.cjs
 node --check assets/app.js
 git diff --check
 ```

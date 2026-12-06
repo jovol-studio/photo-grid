@@ -390,8 +390,8 @@ function restoreSavedState(state) {
 }
 
 function showAppError(title, message) {
-  appErrorTitle.textContent = title;
-  appErrorMessage.textContent = message;
+  appErrorTitle.textContent = t(title);
+  appErrorMessage.textContent = t(message);
   if (!appErrorDialog.open) {
     appErrorDialog.showModal();
   }
@@ -426,20 +426,19 @@ function syncSettingsControls() {
     document.querySelector("#passport-grid-option").textContent =
       `${passportLayout.rows} × ${passportLayout.columns}`;
     document.querySelector("#passport-preset-note").textContent =
-      `Locked preset · ${visibleCapacity()} photos, each ${passportLayout.photoWidth} × ${passportLayout.photoHeight} mm, ` +
-      `with white ${passportLayout.settings.borderSize} px cutting guides outside the photo area. Cut away the guides. ` +
-      `Export: ${passportLayout.width} × ${passportLayout.height} px. ` +
-      `Print at ${passportLayout.portrait ? "4 × 6" : "6 × 4"} inches with no scaling or cropping. ` +
-      `${passportLayout.guidance} The app does not check head size or change the background in your photo. ` +
-      `Select another photo shape to unlock settings.`;
+      t('Locked preset · {count} photos, each {w} × {h} mm, with white {border} px cutting guides outside the photo area. Cut away the guides. Export: {width} × {height} px. Print at {paper} inches with no scaling or cropping. {guidance} The app does not check head size or change the background in your photo. Select another photo shape to unlock settings.', {
+        count: visibleCapacity(), w: passportLayout.photoWidth, h: passportLayout.photoHeight,
+        border: passportLayout.settings.borderSize, width: passportLayout.width, height: passportLayout.height,
+        paper: passportLayout.portrait ? '4 × 6' : '6 × 4', guidance: t(passportLayout.guidance),
+      });
     gutterSizeValue.value = gutterSizeValue.textContent =
-      `${passportLayout.gutterX.toFixed(1)} px H / ${passportLayout.gutterY.toFixed(1)} px V`;
+      t('{x} px H / {y} px V', { x: passportLayout.gutterX.toFixed(1), y: passportLayout.gutterY.toFixed(1) });
   }
 }
 
 function updatePatternPickerControl() {
   const canChoosePattern = !isPassportPreset() && (settings.columns === 3 || settings.columns === 4);
-  const label = `Choose ${settings.columns} × ${settings.columns} pattern`;
+  const label = t('Choose {n} × {n} pattern', { n: settings.columns });
   gridPatternPicker.hidden = !canChoosePattern;
   gridPatternPicker.setAttribute("aria-label", label);
   gridPatternPicker.title = label;
@@ -497,17 +496,17 @@ function getSelectedGridPattern() {
 function renderPatternOptions() {
   patternOptions.replaceChildren();
   patternOptions.classList.toggle("five-column-patterns", settings.columns === 4);
-  gridPatternTitle.textContent = `Choose a ${settings.columns} × ${settings.columns} pattern`;
+  gridPatternTitle.textContent = t('Choose a {n} × {n} pattern', { n: settings.columns });
   getGridPatterns().forEach((pattern) => {
     const button = document.createElement("button");
     button.type = "submit";
     button.className = "pattern-option";
     button.classList.toggle("selected", pattern.id === settings.pattern);
-    button.setAttribute("aria-label", `Choose ${pattern.name} pattern`);
+    button.setAttribute("aria-label", t('Choose {name} pattern', { name: t(pattern.name) }));
     button.append(createPatternPreview(pattern));
     const name = document.createElement("span");
     name.className = "pattern-option-name";
-    name.textContent = pattern.name;
+    name.textContent = t(pattern.name);
     button.append(name);
     button.addEventListener("click", () => {
       settings.pattern = pattern.id;
@@ -552,6 +551,7 @@ function persistState() {
 }
 
 async function initializeApp() {
+  initializeLanguage();
   try {
     await openDatabase();
     const savedState = await readSavedState();
@@ -671,7 +671,7 @@ function renderGrid() {
   photoGrid.style.setProperty("--grid-columns", settings.columns);
   updateGridTrackSize();
   updatePatternPickerControl();
-  photoGrid.setAttribute("aria-label", `${isPassportPreset() ? 2 : settings.columns} rows by ${settings.columns} columns photo grid`);
+  photoGrid.setAttribute("aria-label", t('{rows} rows by {columns} columns photo grid', { rows: isPassportPreset() ? 2 : settings.columns, columns: settings.columns }));
   const regions = getGridRegions();
   const visiblePhotos = regions.map((region) => photos[region.index]);
   const hasVisiblePhotos = visiblePhotos.some(Boolean);
@@ -690,7 +690,7 @@ function renderGrid() {
     if (photos[index]) {
       card.tabIndex = 0;
       card.setAttribute("role", "group");
-      card.setAttribute("aria-label", `Photo ${index + 1}. Double-click or double-tap to adjust.`);
+      card.setAttribute("aria-label", t('Photo {n}. Double-click or double-tap to adjust.', { n: index + 1 }));
       card.addEventListener("dblclick", (event) => {
         if (!(event.target instanceof Element) || !event.target.closest(".remove-photo")) {
           openPhotoEditor(index);
@@ -705,7 +705,7 @@ function renderGrid() {
       });
 
       const image = document.createElement("img");
-      image.alt = `Photo ${index + 1}`;
+      image.alt = t('Photo {n}', { n: index + 1 });
       image.draggable = false;
       image.onload = () => layoutGridPhoto(card, image, index);
       image.src = URL.createObjectURL(photos[index]);
@@ -716,7 +716,7 @@ function renderGrid() {
       removeButton.className = "remove-photo";
       removeButton.type = "button";
       removeButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>';
-      removeButton.setAttribute("aria-label", `Remove photo ${index + 1}`);
+      removeButton.setAttribute("aria-label", t('Remove photo {n}', { n: index + 1 }));
       removeButton.addEventListener("click", () => {
         photos[index] = null;
         photoEdits[index] = createDefaultPhotoEdit();
@@ -728,14 +728,17 @@ function renderGrid() {
       const button = document.createElement("button");
       button.className = "photo-card-empty";
       button.type = "button";
-      button.setAttribute("aria-label", `Add photo to position ${index + 1}`);
-      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg><span>Add a photo</span>';
+      button.setAttribute("aria-label", t('Add photo to position {n}', { n: index + 1 }));
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>';
+      const label = document.createElement('span');
+      label.textContent = t('Add a photo');
+      button.append(label);
 
       const input = document.createElement("input");
       input.type = "file";
       input.accept = "image/*";
       input.hidden = true;
-      input.setAttribute("aria-label", `Choose photo for position ${index + 1}`);
+      input.setAttribute("aria-label", t('Choose photo for position {n}', { n: index + 1 }));
       input.addEventListener("change", () => {
         const [file] = input.files;
         if (file && file.type.startsWith("image/")) {
@@ -857,7 +860,7 @@ function renderCopyPhotoOptions(targetIndex) {
     const option = document.createElement("button");
     option.className = "copy-photo-option";
     option.type = "button";
-    option.setAttribute("aria-label", `Copy photo ${index + 1}`);
+    option.setAttribute("aria-label", t('Copy photo {n}', { n: index + 1 }));
 
     const preview = document.createElement("span");
     preview.className = "copy-photo-preview";
@@ -870,7 +873,7 @@ function renderCopyPhotoOptions(targetIndex) {
     preview.append(image);
 
     const label = document.createElement("span");
-    label.textContent = `Photo ${index + 1}`;
+    label.textContent = t('Photo {n}', { n: index + 1 });
     option.append(preview, label);
     option.addEventListener("click", () => {
       if (pendingPhotoIndex < 0 || !photos[index]) {
@@ -1107,6 +1110,30 @@ function updateSettingsFromControls(persist = true) {
   }
 }
 
+// A backdrop tap dismisses a dialog; a drag that starts inside does not.
+function dismissOnBackdrop(dialog) {
+  let startedOutside = false;
+  const isOutside = (event) => {
+    const bounds = dialog.getBoundingClientRect();
+    return event.target === dialog && (
+      event.clientX < bounds.left || event.clientX > bounds.right ||
+      event.clientY < bounds.top || event.clientY > bounds.bottom
+    );
+  };
+  dialog.addEventListener("pointerdown", (event) => {
+    startedOutside = isOutside(event);
+  });
+  dialog.addEventListener("pointercancel", () => { startedOutside = false; });
+  dialog.addEventListener("close", () => { startedOutside = false; });
+  dialog.addEventListener("click", (event) => {
+    if (startedOutside && isOutside(event)) dialog.close();
+    startedOutside = false;
+  });
+}
+
+[aboutDialog, resetDialog, appErrorDialog, photoEditorDialog, gridPatternDialog, addPhotoDialog]
+  .forEach(dismissOnBackdrop);
+
 aspectRatioSelect.addEventListener("change", () => updateSettingsFromControls());
 gridSizeSelect.addEventListener("change", () => {
   updateSettingsFromControls();
@@ -1115,17 +1142,7 @@ gridPatternPicker.addEventListener("click", () => {
   renderPatternOptions();
   gridPatternDialog.showModal();
 });
-gridPatternDialog.addEventListener("click", (event) => {
-  const bounds = gridPatternDialog.getBoundingClientRect();
-  const clickedOutside =
-    event.clientX < bounds.left ||
-    event.clientX > bounds.right ||
-    event.clientY < bounds.top ||
-    event.clientY > bounds.bottom;
-  if (event.target === gridPatternDialog && clickedOutside) {
-    gridPatternDialog.close();
-  }
-});
+
 closeAddPhotoDialogButton.addEventListener("click", () => addPhotoDialog.close());
 choosePhotoButton.addEventListener("click", () => {
   const input = pendingPhotoInput;
@@ -1137,17 +1154,7 @@ addPhotoDialog.addEventListener("close", () => {
   pendingPhotoIndex = -1;
   pendingPhotoInput = null;
 });
-addPhotoDialog.addEventListener("click", (event) => {
-  const bounds = addPhotoDialog.getBoundingClientRect();
-  const clickedOutside =
-    event.clientX < bounds.left ||
-    event.clientX > bounds.right ||
-    event.clientY < bounds.top ||
-    event.clientY > bounds.bottom;
-  if (event.target === addPhotoDialog && clickedOutside) {
-    addPhotoDialog.close();
-  }
-});
+
 borderSizeInput.addEventListener("input", () => {
   borderSizeValue.value = `${borderSizeInput.value} px`;
   borderSizeValue.textContent = `${borderSizeInput.value} px`;
@@ -1279,6 +1286,14 @@ savePhotoEditButton.addEventListener("click", () => {
   photoEdits[activePhotoIndex] = { ...draftPhotoEdit };
   persistState();
   photoEditorDialog.close();
+  renderGrid();
+});
+
+document.querySelector('#language-button').addEventListener('click', () => {
+  currentLanguage = currentLanguage === 'en' ? 'zh-Hant' : 'en';
+  try { localStorage.setItem('photo-grid-language', currentLanguage); } catch { /* Optional preference storage. */ }
+  applyLanguage();
+  syncSettingsControls();
   renderGrid();
 });
 

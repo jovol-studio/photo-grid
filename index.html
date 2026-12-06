@@ -51,6 +51,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4"></path><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"></path></svg>
           <span class="header-action-label">Save to Photos</span>
         </button>
+        <button class="header-action language-button" id="language-button" type="button" aria-label="Switch to Traditional Chinese">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><ellipse cx="12" cy="12" rx="4" ry="9"></ellipse><path d="M3 12h18"></path></svg>
+        </button>
         <button class="header-action" id="add-photos-button" type="button" aria-label="Add photos" disabled>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
           <span class="header-action-label">Add photos</span>
@@ -129,7 +132,10 @@
   <dialog class="settings-dialog about-dialog" id="about-dialog" aria-labelledby="about-title">
     <form method="dialog" class="settings-form">
       <div class="dialog-heading">
-        <h2 id="about-title">About PhotoGrid</h2>
+        <div class="about-brand">
+          <img src="assets/icons/photo-grid-192.png" width="40" height="40" alt="">
+          <h2 id="about-title">About PhotoGrid</h2>
+        </div>
         <button class="icon-button dialog-close" type="submit" aria-label="Close about PhotoGrid" autofocus>×</button>
       </div>
       <p class="dialog-copy">Bring your photos together. Create a collage or prepare a sheet of passport photos, right in your browser.</p>
@@ -229,6 +235,7 @@
       </div>
     </form>
   </dialog>
+  <script src="assets/i18n.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

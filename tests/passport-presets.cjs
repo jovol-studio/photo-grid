@@ -33,6 +33,7 @@ function app() {
   };
   vm.createContext(sandbox);
   const run = (code) => vm.runInContext(code, sandbox);
+  run(fs.readFileSync(require.resolve('../assets/i18n.js'), 'utf8'));
   run(fs.readFileSync(require.resolve('../assets/app.js'), 'utf8')
     .replace(/initializeApp\(\);\s*$/, ''));
   run(`persistenceAvailable = false;

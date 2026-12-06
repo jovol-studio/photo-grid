@@ -566,6 +566,17 @@ body {
   line-height: 1.6;
 }
 
+.about-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-brand img {
+  display: block;
+  flex-shrink: 0;
+}
+
 .about-section h3 {
   margin: 0 0 8px;
   color: #202938;
@@ -944,4 +955,14 @@ body {
 .passport-settings .background-color-field,
 .passport-settings .corner-radius-field {
   display: none;
+}
+
+.header-action.language-button {
+  flex-shrink: 0;
+}
+
+@media (max-width: 380px) {
+  .app-header { gap: 8px; }
+  .app-brand { gap: 6px; font-size: 14px; }
+  .header-actions { gap: 4px; }
 }
