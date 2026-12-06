@@ -158,6 +158,7 @@ body {
   --gutter-color: #fff;
   display: grid;
   grid-template-columns: repeat(var(--grid-columns, 2), minmax(0, 1fr));
+  grid-auto-rows: var(--grid-row-height, auto);
   gap: var(--gutter-size);
   padding: var(--gutter-size);
   border: 1px solid #e8ebf1;
@@ -289,6 +290,27 @@ body {
   gap: 8px;
 }
 
+.pattern-options.five-column-patterns {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.five-column-patterns .pattern-option {
+  min-height: 96px;
+  gap: 4px;
+  padding: 6px 3px;
+}
+
+.five-column-patterns .pattern-preview {
+  width: 52px;
+  height: 52px;
+  gap: 2px;
+}
+
+.five-column-patterns .pattern-option-name {
+  font-size: 10px;
+}
+
 .pattern-option {
   display: grid;
   min-height: 112px;
@@ -335,7 +357,6 @@ body {
 .photo-card {
   position: relative;
   overflow: hidden;
-  aspect-ratio: var(--photo-ratio);
   border: var(--border-size) solid var(--border-color);
   border-radius: var(--corner-radius);
   background: var(--background-color);
@@ -668,8 +689,15 @@ body {
     gap: 5px;
   }
 
+  .pattern-options.five-column-patterns {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+
   .pattern-dialog {
     width: calc(100% - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
   }
 
   .pattern-dialog .settings-form {
@@ -700,6 +728,24 @@ body {
   .pattern-option-name {
     font-size: 9px;
     line-height: 1.1;
+  }
+
+  .five-column-patterns .pattern-option {
+    min-height: 76px;
+    gap: 3px;
+    padding: 4px 1px;
+    border-radius: 7px;
+  }
+
+  .five-column-patterns .pattern-preview {
+    width: 38px;
+    height: 38px;
+    gap: 1px;
+  }
+
+  .five-column-patterns .pattern-option-name {
+    font-size: 8px;
+    line-height: 1.05;
   }
 
   .photo-card-empty {
