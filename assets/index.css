@@ -786,3 +786,19 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+.photo-grid.passport-grid {
+  border: 0;
+}
+
+.preset-note {
+  color: #586274;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0 0 18px;
+}
+
+.settings-controls :disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

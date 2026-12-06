@@ -40,6 +40,7 @@
       <div class="photo-grid" id="photo-grid" aria-label="Photo grid"></div>
       <section class="settings-panel" aria-labelledby="settings-title">
         <h2 id="settings-title">Grid settings</h2>
+        <p id="passport-preset-note" class="preset-note" hidden>Locked preset · Eight 35 × 45 mm photos (including borders) on a 6 × 4 inch landscape sheet. Export: 1800 × 1200 px. Print at 6 × 4 inches with no scaling or cropping. Grey spacing, including outer margins: 29.6 px horizontally and 46 px vertically. Select another photo shape to unlock settings.</p>
         <div class="settings-controls">
           <label class="setting-field">
             <span>Photo shape</span>
@@ -51,12 +52,14 @@
               <option value="7 / 5">7:5 · Landscape</option>
               <option value="9 / 16">9:16 · Story</option>
               <option value="16 / 9">16:9 · Widescreen</option>
+              <option value="4r-passport-landscape">4R Passport Landscape Photo</option>
             </select>
           </label>
           <div class="setting-field">
             <span>Grid layout</span>
             <div class="grid-size-control">
               <select id="grid-size" aria-label="Grid layout">
+                <option id="passport-grid-option" value="4r-passport-landscape" hidden>2 rows × 4 columns · 8 photos</option>
                 <option value="2">2 × 2</option>
                 <option value="3">3 × 3</option>
                 <option value="4">4 × 4</option>

@@ -36,8 +36,35 @@ const databaseVersion = 1;
 const stateStoreName = "app-state";
 const savedStateKey = "current";
 const supportedAspectRatios = ["1 / 1", "2 / 3", "3 / 2", "5 / 7", "7 / 5", "9 / 16", "16 / 9"];
+const passportPresetId = "4r-passport-landscape";
+const passportLayout = {
+  width: 1800,
+  height: 1200,
+  columns: 4,
+  rows: 2,
+  // 35 × 45 mm at 300 ppi, rounded to whole pixels (border included).
+  tileWidth: Math.round(35 / 25.4 * 300),
+  tileHeight: Math.round(45 / 25.4 * 300),
+};
+passportLayout.gutterX = (passportLayout.width - 4 * passportLayout.tileWidth) / 5;
+passportLayout.gutterY = (passportLayout.height - 2 * passportLayout.tileHeight) / 3;
+const passportSettings = {
+  preset: passportPresetId,
+  aspectRatio: "7 / 9",
+  columns: 4,
+  pattern: "classic",
+  borderSize: 2,
+  borderColor: "#ffffff",
+  backgroundColor: "#000000",
+  cornerRadius: 0,
+  gutterSize: Math.round(passportLayout.gutterX),
+  gutterColor: "#808080",
+};
+const isPassportPreset = () => settings.preset === passportPresetId;
+let previousCustomSettings = null;
 const maximumPhotoZoom = 3;
 const defaultSettings = {
+  preset: null,
   aspectRatio: "1 / 1",
   columns: 2,
   pattern: "classic",
@@ -170,6 +197,15 @@ function updateGridTrackSize() {
   if (!width) {
     return;
   }
+  if (isPassportPreset()) {
+    const scale = width / passportLayout.width;
+    photoGrid.style.columnGap = `${passportLayout.gutterX * scale}px`;
+    photoGrid.style.rowGap = `${passportLayout.gutterY * scale}px`;
+    photoGrid.style.padding = `${passportLayout.gutterY * scale}px ${passportLayout.gutterX * scale}px`;
+    photoGrid.style.setProperty("--border-size", `${2 * scale}px`);
+    photoGrid.style.setProperty("--grid-row-height", `${passportLayout.tileHeight * scale}px`);
+    return;
+  }
   const style = getComputedStyle(photoGrid);
   const horizontalPadding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
   const gap = parseFloat(style.columnGap);
@@ -247,7 +283,8 @@ function restoreSavedState(state) {
   const gutterSize = state.settings.gutterSize ?? defaultSettings.gutterSize;
   const gutterColor = state.settings.gutterColor ?? state.settings.gapColor ?? defaultSettings.gutterColor;
   if (
-    !supportedAspectRatios.includes(aspectRatio) ||
+    !(supportedAspectRatios.includes(aspectRatio) ||
+      (state.settings.preset === passportPresetId && aspectRatio === "7 / 9")) ||
     ![2, 3, 4].includes(columns) ||
     !getGridPatterns(columns).some((gridPattern) => gridPattern.id === pattern) ||
     !Number.isInteger(borderSize) ||
@@ -311,6 +348,10 @@ function restoreSavedState(state) {
     gutterSize,
     gutterColor,
   });
+  settings.preset = null;
+  if (state.settings.preset === passportPresetId) {
+    Object.assign(settings, passportSettings);
+  }
   restoredPhotos.forEach((photo, index) => {
     photos[index] = photo;
     photoEdits[index] = restoredPhotoEdits[index];
@@ -326,8 +367,14 @@ function showAppError(title, message) {
 }
 
 function syncSettingsControls() {
-  aspectRatioSelect.value = settings.aspectRatio;
-  gridSizeSelect.value = String(settings.columns);
+  const locked = isPassportPreset();
+  aspectRatioSelect.value = locked ? passportPresetId : settings.aspectRatio;
+  gridSizeSelect.value = locked ? passportPresetId : String(settings.columns);
+  document.querySelector("#passport-preset-note").hidden = !locked;
+  document.querySelector("#passport-grid-option").hidden = !locked;
+  [gridSizeSelect, gridPatternPicker, borderSizeInput, borderColorInput,
+    backgroundColorInput, cornerRadiusInput, gutterSizeInput, gutterColorInput]
+    .forEach((control) => { control.disabled = locked; });
   updatePatternPickerControl();
   borderSizeInput.value = String(settings.borderSize);
   borderSizeValue.value = `${settings.borderSize} px`;
@@ -341,10 +388,14 @@ function syncSettingsControls() {
   gutterSizeValue.value = `${settings.gutterSize} px`;
   gutterSizeValue.textContent = `${settings.gutterSize} px`;
   gutterColorInput.value = settings.gutterColor;
+  if (locked) {
+    gutterSizeValue.value = gutterSizeValue.textContent =
+      `${passportLayout.gutterX.toFixed(1)} px H / ${passportLayout.gutterY} px V`;
+  }
 }
 
 function updatePatternPickerControl() {
-  const canChoosePattern = settings.columns === 3 || settings.columns === 4;
+  const canChoosePattern = !isPassportPreset() && (settings.columns === 3 || settings.columns === 4);
   const label = `Choose ${settings.columns} × ${settings.columns} pattern`;
   gridPatternPicker.hidden = !canChoosePattern;
   gridPatternPicker.setAttribute("aria-label", label);
@@ -481,7 +532,7 @@ async function initializeApp() {
 function getGridRegions() {
   const columns = settings.columns;
   if ((columns !== 3 && columns !== 4) || settings.pattern === "classic") {
-    return Array.from({ length: columns * columns }, (_, index) => ({
+    return Array.from({ length: visibleCapacity() }, (_, index) => ({
       index,
       column: index % columns,
       row: Math.floor(index / columns),
@@ -515,7 +566,7 @@ function getGridRegions() {
 }
 
 function visibleCapacity() {
-  return settings.columns * settings.columns;
+  return isPassportPreset() ? 8 : settings.columns * settings.columns;
 }
 
 function layoutGridPhoto(card, image, index) {
@@ -565,6 +616,8 @@ function renderGrid() {
   objectUrls.forEach((url) => URL.revokeObjectURL(url));
   objectUrls = [];
   photoGrid.replaceChildren();
+  photoGrid.classList.toggle("passport-grid", isPassportPreset());
+  ["column-gap", "row-gap", "padding"].forEach((property) => photoGrid.style.removeProperty(property));
   photoGrid.style.setProperty("--border-size", `${settings.borderSize}px`);
   photoGrid.style.setProperty("--border-color", settings.borderColor);
   photoGrid.style.setProperty("--background-color", settings.backgroundColor);
@@ -574,7 +627,7 @@ function renderGrid() {
   photoGrid.style.setProperty("--grid-columns", settings.columns);
   updateGridTrackSize();
   updatePatternPickerControl();
-  photoGrid.setAttribute("aria-label", `${settings.columns} by ${settings.columns} photo grid`);
+  photoGrid.setAttribute("aria-label", `${isPassportPreset() ? 2 : settings.columns} rows by ${settings.columns} columns photo grid`);
   const regions = getGridRegions();
   const visiblePhotos = regions.map((region) => photos[region.index]);
   const hasVisiblePhotos = visiblePhotos.some(Boolean);
@@ -804,18 +857,20 @@ function traceRoundedRect(context, x, y, width, height, radius) {
 async function createGridImage() {
   const [ratioWidth, ratioHeight] = settings.aspectRatio.split("/").map(Number);
   const columns = settings.columns;
-  const tileWidth = 800;
-  const tileHeight = Math.round((tileWidth * ratioHeight) / ratioWidth);
-  const gutter = settings.gutterSize * 2;
+  const passport = isPassportPreset();
+  const tileWidth = passport ? passportLayout.tileWidth : 800;
+  const tileHeight = passport ? passportLayout.tileHeight : Math.round((tileWidth * ratioHeight) / ratioWidth);
+  const gutter = passport ? passportLayout.gutterX : settings.gutterSize * 2;
+  const gutterY = passport ? passportLayout.gutterY : gutter;
   const borderSize = Math.min(
-    settings.borderSize * 2,
+    settings.borderSize * (passport ? 1 : 2),
     Math.floor(Math.min(tileWidth, tileHeight) / 2),
   );
   const cornerRadius = Math.min(settings.cornerRadius * 2, tileWidth / 2, tileHeight / 2);
   const innerCornerRadius = Math.max(0, cornerRadius - borderSize);
   const canvas = document.createElement("canvas");
-  canvas.width = columns * tileWidth + (columns + 1) * gutter;
-  canvas.height = columns * tileHeight + (columns + 1) * gutter;
+  canvas.width = passport ? passportLayout.width : columns * tileWidth + (columns + 1) * gutter;
+  canvas.height = passport ? passportLayout.height : columns * tileHeight + (columns + 1) * gutter;
 
   const context = canvas.getContext("2d");
   if (!context) {
@@ -831,14 +886,14 @@ async function createGridImage() {
       gutter +
       region.column * (tileWidth + gutter);
     const y =
-      gutter +
-      region.row * (tileHeight + gutter);
+      gutterY +
+      region.row * (tileHeight + gutterY);
     const regionWidth =
       region.columnSpan * tileWidth +
       (region.columnSpan - 1) * gutter;
     const regionHeight =
       region.rowSpan * tileHeight +
-      (region.rowSpan - 1) * gutter;
+      (region.rowSpan - 1) * gutterY;
     traceRoundedRect(context, x, y, regionWidth, regionHeight, cornerRadius);
     context.fillStyle = settings.borderColor;
     context.fill();
@@ -922,6 +977,19 @@ async function saveGridToPhotos() {
 }
 
 function updateSettingsFromControls(persist = true) {
+  if (aspectRatioSelect.value === passportPresetId) {
+    if (!isPassportPreset()) previousCustomSettings = { ...settings };
+    Object.assign(settings, passportSettings);
+    syncSettingsControls();
+    renderGrid();
+    if (persist) persistState();
+    return;
+  }
+  if (isPassportPreset()) {
+    const aspectRatio = aspectRatioSelect.value;
+    Object.assign(settings, previousCustomSettings ?? defaultSettings, { aspectRatio, preset: null });
+    syncSettingsControls();
+  }
   settings.aspectRatio = aspectRatioSelect.value;
   settings.columns = Number(gridSizeSelect.value);
   if (!getGridPatterns(settings.columns).some((pattern) => pattern.id === settings.pattern)) {
