@@ -14,7 +14,7 @@ function app() {
   });
   let canvas;
   const sandbox = {
-    Blob, URL, console, setTimeout,
+    Blob, File: require('node:buffer').File, URL, console, setTimeout,
     ResizeObserver: class { observe() {} disconnect() {} },
     getComputedStyle: () => ({ paddingLeft: '10', paddingRight: '10', columnGap: '10' }),
     document: {
@@ -157,4 +157,63 @@ test('empty-grid reset restores defaults and disables again', () => {
   assert.equal(elements.get('#aspect-ratio').value, '1 / 1');
   assert.equal(elements.get('#grid-size').value, '2');
   assert.equal(elements.get('#reset-button').disabled, true);
+});
+
+test('restored photo bytes and edits survive saving and restoring again', async () => {
+  const { run } = app();
+  run(`const originalBlob = new Blob(['original photo bytes'], { type: 'image/png' });
+    const saved = { version: 1, settings: { ...settings }, photos: [
+      { blob: originalBlob, name: 'first.png', type: 'image/png', lastModified: 123,
+        zoom: 1.5, positionX: 0.2, positionY: 0.8 },
+      { blob: originalBlob, name: 'copy.png', type: 'image/png', lastModified: 123 },
+    ] };`);
+  await run(`(async () => {
+    const detached = await detachSavedPhotos(saved);
+    if (detached.photos[0].blob === originalBlob) throw Error('Still using stored blob');
+    restoreSavedState(detached);
+  })()`);
+  assert.equal(await run('photos[0].text()'), 'original photo bytes');
+  assert.equal(run('photos[0].name'), 'first.png');
+  assert.equal(run('photos[0].lastModified'), 123);
+  assert.equal(run('photoEdits[0].zoom'), 1.5);
+  assert.equal(run('photoEdits[0].positionX'), 0.2);
+  assert.equal(run('photoEdits[0].positionY'), 0.8);
+  run(`let writtenState;
+    writeSavedState = async (state) => { writtenState = state; };
+    persistenceAvailable = true;
+    photoEdits[0].zoom = 2;
+    photos[1] = new File(['replacement'], 'replacement.png', { type: 'image/png' });
+    persistState();`);
+  await run('persistenceQueue');
+  await run('(async () => restoreSavedState(await detachSavedPhotos(writtenState)))()');
+  assert.equal(await run('photos[0].text()'), 'original photo bytes');
+  assert.equal(await run('photos[1].text()'), 'replacement');
+  assert.equal(run('photoEdits[0].zoom'), 2);
+});
+
+test('editing and replacing a photo retains other URLs, including hidden and copied photos', async () => {
+  const { run } = app();
+  run(`photos[0] = new Blob(['first']);
+    photos[1] = new Blob(['second']);
+    photos[2] = photos[0];
+    renderGrid();
+    const firstUrl = objectUrls.get(photos[0]);
+    const secondPhoto = photos[1];
+    const secondUrl = objectUrls.get(secondPhoto);
+    photoEdits[0].zoom = 2;
+    renderGrid();`);
+  assert.equal(run('objectUrls.get(photos[0]) === firstUrl'), true);
+  assert.equal(run('objectUrls.get(photos[1]) === secondUrl'), true);
+  assert.equal(run('objectUrls.size'), 2);
+  run(`photos[0] = new Blob(['replacement']); renderGrid();`);
+  assert.equal(run('objectUrls.get(photos[2]) === firstUrl'), true);
+  assert.equal(run('objectUrls.get(photos[1]) === secondUrl'), true);
+  run(`photos[15] = photos[1]; photos[1] = null; renderGrid();`);
+  assert.equal(run('objectUrls.get(photos[15]) === secondUrl'), true);
+  run('photos[15] = null; renderGrid();');
+  assert.equal(run('objectUrls.has(secondPhoto)'), false);
+  await assert.rejects(fetch(run('secondUrl')));
+  run('photos.fill(null); renderGrid();');
+  assert.equal(run('objectUrls.size'), 0);
+  await assert.rejects(fetch(run('firstUrl')));
 });

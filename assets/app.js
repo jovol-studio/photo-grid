@@ -209,7 +209,7 @@ const gridPatterns4 = [
   { id: "four-bottom-right-wide", name: "Bottom-right 3×3 Block", regions: [createPatternRegion(4, 1, 1, 3, 3)] },
   { id: "four-center-column", name: "Center Columns", regions: [createPatternRegion(4, 1, 0, 2, 4)] },
 ];
-let objectUrls = [];
+const objectUrls = new Map();
 let database;
 let persistenceAvailable = true;
 let persistenceQueue = Promise.resolve();
@@ -463,6 +463,19 @@ function restoreSavedState(state) {
   });
 }
 
+async function detachSavedPhotos(state) {
+  if (!Array.isArray(state?.photos)) return state;
+  // A File wrapping an IndexedDB Blob can still share its backing storage.
+  // Read the bytes before a later save replaces that database record.
+  const detachedPhotos = [];
+  for (const photo of state.photos.slice(0, photos.length)) {
+    detachedPhotos.push(photo?.blob instanceof Blob
+      ? { ...photo, blob: new Blob([await photo.blob.arrayBuffer()], { type: photo.blob.type }) }
+      : photo);
+  }
+  return { ...state, photos: detachedPhotos };
+}
+
 function showAppError(title, message) {
   appErrorTitle.textContent = t(title);
   appErrorMessage.textContent = t(message);
@@ -646,7 +659,7 @@ async function initializeApp() {
     await openDatabase();
     const savedState = await readSavedState();
     if (savedState) {
-      restoreSavedState(savedState);
+      restoreSavedState(await detachSavedPhotos(savedState));
     }
   } catch (error) {
     console.error("Unable to restore PhotoGrid state.", error);
@@ -774,9 +787,16 @@ function handlePhotoTouch(event, index) {
 function renderGrid() {
   gridResizeObserver.disconnect();
   gridResizeObserver.observe(photoGrid);
-  objectUrls.forEach((url) => URL.revokeObjectURL(url));
-  objectUrls = [];
   photoGrid.replaceChildren();
+  // Keep URLs for unchanged photos, including copies and temporarily hidden slots.
+  // Revoke only after their old image elements have been removed.
+  const retainedPhotos = new Set(photos.filter(Boolean));
+  for (const [photo, url] of objectUrls) {
+    if (!retainedPhotos.has(photo)) {
+      URL.revokeObjectURL(url);
+      objectUrls.delete(photo);
+    }
+  }
   updateGridStyles();
   updatePatternPickerControl();
   photoGrid.setAttribute("aria-label", t('{rows} rows by {columns} columns photo grid', { rows: isPassportPreset() ? 2 : settings.columns, columns: settings.columns }));
@@ -815,8 +835,10 @@ function renderGrid() {
       image.alt = t('Photo {n}', { n: index + 1 });
       image.draggable = false;
       image.onload = () => layoutGridPhoto(card, image, index);
-      image.src = URL.createObjectURL(photos[index]);
-      objectUrls.push(image.src);
+      if (!objectUrls.has(photos[index])) {
+        objectUrls.set(photos[index], URL.createObjectURL(photos[index]));
+      }
+      image.src = objectUrls.get(photos[index]);
       card.append(image);
 
       const removeButton = document.createElement("button");
