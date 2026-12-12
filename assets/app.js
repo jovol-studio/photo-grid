@@ -1530,7 +1530,14 @@ document.querySelector('#language-button').addEventListener('click', () => {
   renderGrid();
 });
 
+let shareAppResetTimer;
+function resetShareAppLabel() {
+  clearTimeout(shareAppResetTimer);
+  document.querySelector("#share-app-label").firstChild.nodeValue = t("Share this app");
+}
+
 aboutButton.addEventListener("click", () => {
+  resetShareAppLabel();
   document.querySelector("#share-app-status").textContent = "";
   document.querySelector("#share-app-link").hidden = true;
   aboutDialog.showModal();
@@ -1540,29 +1547,32 @@ document.querySelector("#share-app-button").addEventListener("click", async () =
   const button = document.querySelector("#share-app-button");
   const status = document.querySelector("#share-app-status");
   const link = document.querySelector("#share-app-link");
-  const url = document.querySelector('link[rel="canonical"]').href;
+  const url = location.href;
+  resetShareAppLabel();
   button.disabled = true;
   status.textContent = "";
   link.hidden = true;
   try {
-    if (navigator.share) {
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+      || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (isMobile && navigator.share) {
       try {
         await navigator.share({ title: "PhotoGrid", url });
         return;
       } catch (error) {
         if (error.name === "AbortError") return;
+        // If native sharing fails, offer the same copy-link flow as desktop.
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      status.textContent = t("Link copied! Share it with your friends.");
-    } catch {
-      status.textContent = t("Copy this link to share PhotoGrid.");
-      link.value = url;
-      link.hidden = false;
-      link.focus();
-      link.select();
-    }
+    await navigator.clipboard.writeText(url);
+    document.querySelector("#share-app-label").firstChild.nodeValue = t("Link Copied");
+    shareAppResetTimer = setTimeout(resetShareAppLabel, 1000);
+  } catch {
+    status.textContent = t("Please copy the link below.");
+    link.value = url;
+    link.hidden = false;
+    link.focus();
+    link.select();
   } finally {
     button.disabled = false;
   }

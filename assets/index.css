@@ -566,6 +566,37 @@ body {
   line-height: 1.6;
 }
 
+.about-dialog .dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #314d7d;
+  line-height: 1;
+  transition: background-color .15s ease;
+}
+.about-dialog .dialog-close:hover { background: #314d7d1f; }
+.about-dialog .dialog-close:active { background: #314d7d33; }
+.about-dialog .dialog-close svg { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .about-dialog .dialog-close { transition: none; }
+}
+
+.share-app {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 .share-app-button {
   display: inline-flex;
   align-items: center;
@@ -573,8 +604,9 @@ body {
 }
 
 .share-app-button svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -583,11 +615,9 @@ body {
 }
 
 .share-app-status {
-  margin: 12px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid #e8ebf1;
   color: #525c6c;
   font-size: 14px;
+  line-height: 1.5;
 }
 
 .share-app-status:empty {
@@ -596,7 +626,8 @@ body {
 
 #share-app-link {
   width: 100%;
-  margin-top: 8px;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .about-brand {

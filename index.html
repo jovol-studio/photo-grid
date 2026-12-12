@@ -137,9 +137,17 @@
           <img src="assets/icons/photo-grid-192.png" width="40" height="40" alt="">
           <h2 id="about-title">About PhotoGrid</h2>
         </div>
-        <button class="icon-button dialog-close" type="submit" aria-label="Close about PhotoGrid" autofocus>×</button>
+        <button class="icon-button dialog-close" type="submit" aria-label="Close about PhotoGrid" autofocus><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       </div>
       <p class="dialog-copy">Bring your photos together. Create a collage or prepare a sheet of passport photos, right in your browser.</p>
+      <div class="share-app">
+        <button class="cancel-button share-app-button" id="share-app-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
+          <span id="share-app-label" aria-live="polite">Share this app</span>
+        </button>
+        <span class="share-app-status" id="share-app-status" role="status" aria-live="polite"></span>
+        <input id="share-app-link" type="url" aria-label="Link to PhotoGrid" readonly hidden>
+      </div>
       <section class="about-section" aria-labelledby="about-how-title">
         <h3 id="about-how-title">How to use</h3>
         <ol>
@@ -164,15 +172,6 @@
         <p>PhotoGrid is licensed under the GNU General Public License v3.0. See the <a href="LICENSE" target="_blank" rel="noopener">full license</a> for terms.</p>
         <p><a href="https://github.com/jovol-studio/photo-grid" target="_blank" rel="noopener">Source code and README</a> · <a href="https://github.com/jovol-studio/photo-grid/issues" target="_blank" rel="noopener">Report an issue</a></p>
       </section>
-      <p class="share-app-status" id="share-app-status" role="status"></p>
-      <input id="share-app-link" type="url" aria-label="App link" readonly hidden>
-      <div class="dialog-actions">
-        <button class="cancel-button share-app-button" id="share-app-button" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0-4 4m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"></path></svg>
-          <span>Share app</span>
-        </button>
-        <button class="save-button" type="submit">Got it</button>
-      </div>
     </form>
   </dialog>
   <dialog class="settings-dialog photo-editor-dialog" id="photo-editor-dialog" aria-labelledby="photo-editor-title">
