@@ -184,11 +184,17 @@ const gridPatterns3 = [
 ];
 const gridPatterns4 = [
   { id: "classic", name: "Classic Grid", regions: [] },
+  { id: "four-center", name: "Center Block", regions: [createPatternRegion(4, 1, 1, 2, 2)] },
   { id: "four-upper-left", name: "Upper-left Block", regions: [createPatternRegion(4, 0, 0, 2, 2)] },
   { id: "four-upper-right", name: "Upper-right Block", regions: [createPatternRegion(4, 2, 0, 2, 2)] },
   { id: "four-lower-left", name: "Lower-left Block", regions: [createPatternRegion(4, 0, 2, 2, 2)] },
   { id: "four-lower-right", name: "Lower-right Block", regions: [createPatternRegion(4, 2, 2, 2, 2)] },
-  { id: "four-center", name: "Center Block", regions: [createPatternRegion(4, 1, 1, 2, 2)] },
+  { id: "four-top-middle-block", name: "Top-center Block", regions: [createPatternRegion(4, 1, 0, 2, 2)] },
+  { id: "four-bottom-middle-block", name: "Bottom-center Block", regions: [createPatternRegion(4, 1, 2, 2, 2)] },
+  { id: "four-middle-left-block", name: "Middle-left Block", regions: [createPatternRegion(4, 0, 1, 2, 2)] },
+  { id: "four-middle-right-block", name: "Middle-right Block", regions: [createPatternRegion(4, 2, 1, 2, 2)] },
+  { id: "four-center-column", name: "Center Columns", regions: [createPatternRegion(4, 1, 0, 2, 4)] },
+  { id: "four-center-row", name: "Center Rows", regions: [createPatternRegion(4, 0, 1, 4, 2)] },
   { id: "four-top-half", name: "Top Half", regions: [createPatternRegion(4, 0, 0, 4, 2)] },
   { id: "four-bottom-half", name: "Bottom Half", regions: [createPatternRegion(4, 0, 2, 4, 2)] },
   { id: "four-left-half", name: "Left Half", regions: [createPatternRegion(4, 0, 0, 2, 4)] },
@@ -197,17 +203,38 @@ const gridPatterns4 = [
   { id: "four-bottom-row", name: "Bottom Row", regions: [createPatternRegion(4, 0, 1, 4, 3)] },
   { id: "four-left-column", name: "Left Column", regions: [createPatternRegion(4, 0, 0, 3, 4)] },
   { id: "four-right-column", name: "Right Column", regions: [createPatternRegion(4, 1, 0, 3, 4)] },
-  { id: "four-upper-wide", name: "Upper-left Wide Block", regions: [createPatternRegion(4, 0, 0, 3, 2)] },
-  { id: "four-lower-wide", name: "Lower-right Wide Block", regions: [createPatternRegion(4, 1, 2, 3, 2)] },
-  { id: "four-top-middle-block", name: "Top-center Block", regions: [createPatternRegion(4, 1, 0, 2, 2)] },
-  { id: "four-bottom-middle-block", name: "Bottom-center Block", regions: [createPatternRegion(4, 1, 2, 2, 2)] },
-  { id: "four-middle-left-block", name: "Middle-left Block", regions: [createPatternRegion(4, 0, 1, 2, 2)] },
-  { id: "four-middle-right-block", name: "Middle-right Block", regions: [createPatternRegion(4, 2, 1, 2, 2)] },
+  { id: "four-upper-left-wide", name: "Upper-left Wide Block", regions: [createPatternRegion(4, 0, 0, 3, 2)] },
+  { id: "four-upper-right-wide", name: "Upper-right Wide Block", regions: [createPatternRegion(4, 1, 0, 3, 2)] },
+  { id: "four-lower-left-wide", name: "Lower-left Wide Block", regions: [createPatternRegion(4, 0, 2, 3, 2)] },
+  { id: "four-lower-right-wide", name: "Lower-right Wide Block", regions: [createPatternRegion(4, 1, 2, 3, 2)] },
   { id: "four-top-left-wide", name: "Top-left 3×3 Block", regions: [createPatternRegion(4, 0, 0, 3, 3)] },
   { id: "four-top-right-wide", name: "Top-right 3×3 Block", regions: [createPatternRegion(4, 1, 0, 3, 3)] },
   { id: "four-bottom-left-wide", name: "Bottom-left 3×3 Block", regions: [createPatternRegion(4, 0, 1, 3, 3)] },
   { id: "four-bottom-right-wide", name: "Bottom-right 3×3 Block", regions: [createPatternRegion(4, 1, 1, 3, 3)] },
-  { id: "four-center-column", name: "Center Columns", regions: [createPatternRegion(4, 1, 0, 2, 4)] },
+  { id: "four-upper-left-lower-right", name: "Upper-left + Lower-right Blocks", regions: [
+    createPatternRegion(4, 0, 0, 2, 2),
+    createPatternRegion(4, 2, 2, 2, 2),
+  ] },
+  { id: "four-lower-left-upper-right", name: "Lower-left + Upper-right Blocks", regions: [
+    createPatternRegion(4, 0, 2, 2, 2),
+    createPatternRegion(4, 2, 0, 2, 2),
+  ] },
+  { id: "four-upper-blocks", name: "Upper-left + Upper-right Blocks", regions: [
+    createPatternRegion(4, 0, 0, 2, 2),
+    createPatternRegion(4, 2, 0, 2, 2),
+  ] },
+  { id: "four-lower-blocks", name: "Lower-left + Lower-right Blocks", regions: [
+    createPatternRegion(4, 0, 2, 2, 2),
+    createPatternRegion(4, 2, 2, 2, 2),
+  ] },
+  { id: "four-middle-left-middle-right", name: "Middle-left + Middle-right Blocks", regions: [
+    createPatternRegion(4, 0, 1, 2, 2),
+    createPatternRegion(4, 2, 1, 2, 2),
+  ] },
+  { id: "four-upper-center-lower-center", name: "Upper-center + Lower-center Blocks", regions: [
+    createPatternRegion(4, 1, 0, 2, 2),
+    createPatternRegion(4, 1, 2, 2, 2),
+  ] },
 ];
 const objectUrls = new Map();
 let database;
