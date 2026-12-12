@@ -235,6 +235,12 @@ const gridPatterns4 = [
     createPatternRegion(4, 1, 0, 2, 2),
     createPatternRegion(4, 1, 2, 2, 2),
   ] },
+  { id: "four-top-trio-bottom-half", name: "Top Trio + Bottom Half", regions: [
+    createPatternRegion(4, 0, 0, 1, 2),
+    createPatternRegion(4, 1, 0, 2, 2),
+    createPatternRegion(4, 3, 0, 1, 2),
+    createPatternRegion(4, 0, 2, 4, 2),
+  ] },
 ];
 const objectUrls = new Map();
 let database;
@@ -407,7 +413,9 @@ function restoreSavedState(state) {
   const savedPreset = getPassportPreset(state.settings.preset ?? null);
   const restoredSettings = savedPreset ? savedPreset.settings : state.settings;
   const { aspectRatio, columns } = restoredSettings;
-  const pattern = state.settings.pattern ?? "classic";
+  const savedPattern = state.settings.pattern ?? "classic";
+  const pattern = typeof savedPattern === "string" && savedPattern.startsWith("four-all-")
+    ? "classic" : savedPattern;
   const borderSize = state.settings.borderSize ?? state.settings.edgeWidth;
   const borderColor = state.settings.borderColor ?? state.settings.edgeColor ?? defaultSettings.borderColor;
   const backgroundColor = state.settings.backgroundColor ?? defaultSettings.backgroundColor;

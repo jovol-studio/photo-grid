@@ -80,6 +80,7 @@ const chineseTranslations = {
   'Lower-left + Lower-right Blocks': '左下 + 右下大格',
   'Middle-left + Middle-right Blocks': '中間左側 + 中間右側大格',
   'Upper-center + Lower-center Blocks': '上方中央 + 下方中央大格',
+  'Top Trio + Bottom Half': '上方三格 + 下半部',
   'Choose a {n} × {n} pattern': '選擇 {n} × {n} 版型',
   'Choose {n} × {n} pattern': '選擇 {n} × {n} 版型',
   'Choose {name} pattern': '選擇「{name}」版型',
